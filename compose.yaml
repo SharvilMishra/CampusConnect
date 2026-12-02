@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: campusconnect-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: campusconnect
+      MYSQL_USER: campusconnect
+      MYSQL_PASSWORD: campusconnect_dev
+      MYSQL_ROOT_PASSWORD: local_root_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - campusconnect_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pcampusconnect_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  campusconnect_mysql_data:
