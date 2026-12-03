@@ -80,6 +80,26 @@ import { firebaseDataApi } from './firebase-data.js';
     loadReportCardPhotos(container);
   }
 
+  function mergeOwnedReports(rows, filters) {
+    const merged = new Map(rows.map(report => [report.id, report]));
+    const params = filters instanceof URLSearchParams ? filters : null;
+    const status = params?.get('status') || (typeof filters === 'string' ? filters : 'ACTIVE');
+    const type = params?.get('type') || '';
+    const category = (params?.get('category') || '').trim().toLocaleLowerCase();
+    const term = (params?.get('q') || '').trim().toLocaleLowerCase();
+
+    state.myReports.forEach(report => {
+      const searchable = [report.itemName, report.category, report.description, report.location].join(' ').toLocaleLowerCase();
+      if (report.status !== status
+          || (type && report.reportType !== type)
+          || (category && String(report.category || '').trim().toLocaleLowerCase() !== category)
+          || (term && !searchable.includes(term))) return;
+      merged.set(report.id, report);
+    });
+    return [...merged.values()].sort((a, b) =>
+      String(b.createdAt || b.itemDate || '').localeCompare(String(a.createdAt || a.itemDate || '')));
+  }
+
   function loadReportCardPhotos(container) {
     $$('[data-report-photo]', container).forEach(async image => {
       const reportId = image.dataset.reportPhoto;
@@ -193,7 +213,9 @@ import { firebaseDataApi } from './firebase-data.js';
       }
     });
     // Do not keep the user on the auth screen while report lists load.
-    void Promise.all([loadHome(), loadBrowse(), loadMyReports()]).then(() => loadDashboard());
+    void loadMyReports()
+      .then(() => Promise.all([loadHome(), loadBrowse()]))
+      .then(() => loadDashboard());
   }
 
   async function loadSession() {
@@ -249,10 +271,12 @@ import { firebaseDataApi } from './firebase-data.js';
 
   async function loadHome() {
     try {
-      const [active, resolved] = await Promise.all([
+      const [activeRows, resolvedRows] = await Promise.all([
         api('/reports?status=ACTIVE'),
         api('/reports?status=RESOLVED')
       ]);
+      const active = mergeOwnedReports(activeRows, 'ACTIVE');
+      const resolved = mergeOwnedReports(resolvedRows, 'RESOLVED');
       state.activeReports = active;
       $('#lostCount').textContent = active.filter(report => report.reportType === 'LOST').length;
       $('#foundCount').textContent = active.filter(report => report.reportType === 'FOUND').length;
@@ -283,7 +307,7 @@ import { firebaseDataApi } from './firebase-data.js';
     if (type) params.set('type', type);
     if (category) params.set('category', category);
     try {
-      const reports = await api(`/reports?${params.toString()}`);
+      const reports = mergeOwnedReports(await api(`/reports?${params.toString()}`), params);
       if (requestSeq !== state.browseSeq) return;
       $('#resultsCount').textContent = `${reports.length} ${reports.length === 1 ? 'report' : 'reports'} found`;
       renderCards(container, reports, 'No reports match that search', 'Try another keyword or clear one of the filters.');
@@ -328,10 +352,12 @@ import { firebaseDataApi } from './firebase-data.js';
 
   async function loadDashboard() {
     try {
-      const [active, resolved] = await Promise.all([
+      const [activeRows, resolvedRows] = await Promise.all([
         api('/reports?status=ACTIVE'),
         api('/reports?status=RESOLVED')
       ]);
+      const active = mergeOwnedReports(activeRows, 'ACTIVE');
+      const resolved = mergeOwnedReports(resolvedRows, 'RESOLVED');
       $('#dashboardStats').innerHTML = `<article class="dashboard-stat"><span>Active Lost reports</span><strong>${active.filter(report => report.reportType === 'LOST').length}</strong><i class="lost-icon">↗</i></article><article class="dashboard-stat"><span>Active Found reports</span><strong>${active.filter(report => report.reportType === 'FOUND').length}</strong><i class="found-icon">✓</i></article><article class="dashboard-stat"><span>Resolved reports</span><strong>${resolved.length}</strong><i class="resolved-icon">♡</i></article>`;
       if (state.user) renderCards($('#dashboardMyReports'), state.myReports.slice(0, 3), 'No reports yet', 'Create a report and it will appear here.');
       else $('#dashboardMyReports').innerHTML = '<div class="dashboard-empty">Sign in to keep track of the reports you submit. <button class="text-link" data-show-auth="login">Sign in →</button></div>';
@@ -446,7 +472,8 @@ import { firebaseDataApi } from './firebase-data.js';
       await api(`/reports/${encodeURIComponent(state.currentDetailId)}/status`, {
         method: 'PATCH', body: JSON.stringify({ status: 'RESOLVED' })
       });
-      await Promise.all([loadHome(), loadBrowse(), loadMyReports()]);
+      await loadMyReports();
+      await Promise.all([loadHome(), loadBrowse()]);
       await loadDashboard();
       await openDetail(state.currentDetailId);
     } catch (error) {
@@ -503,7 +530,8 @@ import { firebaseDataApi } from './firebase-data.js';
       $('#itemDate').value = localDateValue();
       $('#reportType').value = 'LOST';
       $$('[data-type-option]').forEach(option => option.classList.toggle('selected', option.dataset.typeOption === 'LOST'));
-      await Promise.all([loadHome(), loadBrowse(), loadMyReports()]);
+      await loadMyReports();
+      await Promise.all([loadHome(), loadBrowse()]);
       await loadDashboard();
       await openDetail(created.id);
     } catch (error) {
@@ -753,6 +781,7 @@ import { firebaseDataApi } from './firebase-data.js';
   $('#itemDate').max = localDateValue();
   $('#itemDate').value = localDateValue();
   loadSession()
-    .then(() => Promise.all([loadHome(), loadBrowse(), loadMyReports(), loadDashboard()]))
+    .then(() => loadMyReports())
+    .then(() => Promise.all([loadHome(), loadBrowse(), loadDashboard()]))
     .finally(() => setTimeout(() => $('#startup').classList.add('done'), 220));
 })();
