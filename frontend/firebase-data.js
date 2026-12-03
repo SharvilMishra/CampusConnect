@@ -1,6 +1,6 @@
 import { auth } from './firebase-auth.js';
 import {
-  collection, doc, getDoc, getDocs, getFirestore, orderBy, query,
+  collection, doc, getDoc, getDocs, getFirestore, query,
   setDoc, updateDoc, where, writeBatch
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
@@ -41,10 +41,23 @@ function fromDoc(snapshot) {
 function normalize(value = '') { return String(value).toLocaleLowerCase().trim().replace(/\s+/g, ' '); }
 
 async function allReports() {
-  const snapshot = await getDocs(query(reports, orderBy('createdAt', 'desc')));
+  // Avoid orderBy here: Firestore omits older report documents that do not yet
+  // have createdAt, which made them visible in My Reports but absent elsewhere.
+  const snapshot = await getDocs(reports);
   reportIndex.clear();
   snapshot.docs.forEach(row => reportIndex.set(row.id, fromDoc(row)));
   return [...reportIndex.values()];
+}
+
+function createdAtMillis(value) {
+  if (value && typeof value.toMillis === 'function') return value.toMillis();
+  if (value instanceof Date) return value.getTime();
+  const parsed = Date.parse(value || '');
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function newestFirst(rows) {
+  return rows.sort((a, b) => createdAtMillis(b.createdAt) - createdAtMillis(a.createdAt));
 }
 
 function activeReports(rows, status = 'ACTIVE') { return rows.filter(row => row.status === status); }
@@ -58,7 +71,7 @@ function searchRows(rows, params) {
       && (!type || report.reportType === type)
       && (!category || normalize(report.category) === category)
       && (!term || [report.itemName, report.category, report.description, report.location].some(value => normalize(value).includes(term))))
-    .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    .sort((a, b) => createdAtMillis(b.createdAt) - createdAtMillis(a.createdAt));
 }
 
 function wordTokens(value = '') {
@@ -158,7 +171,7 @@ async function api(path, options = {}) {
   if (pathname === '/reports/mine' && method === 'GET') {
     const user = await requireUser();
     const snapshot = await getDocs(query(reports, where('ownerUid', '==', user.uid)));
-    return snapshot.docs.map(fromDoc).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    return newestFirst(snapshot.docs.map(fromDoc));
   }
   const photoMatch = pathname.match(/^\/reports\/([^/]+)\/photo$/);
   if (photoMatch && method === 'GET') {

@@ -3,6 +3,7 @@ import { firebaseDataApi } from './firebase-data.js';
 
 (() => {
   const api = firebaseDataApi;
+  const reportPhotoCache = new Map();
   const state = { activeReports: [], myReports: [], myFilter: 'ALL', currentDetailId: null, browseSeq: 0, detailSeq: 0, suggestionSeq: 0, matchSeq: 0, suggestionTimer: null, user: null, firebaseUser: null, googleEnabled: true, authMode: 'login', pendingAction: null, imageFile: null, imagePreviewUrl: null };
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -62,6 +63,7 @@ import { firebaseDataApi } from './firebase-data.js';
     const summary = report.description.length > 104 ? `${report.description.slice(0, 101)}…` : report.description;
     return `<article class="report-card" tabindex="0" role="button" aria-label="View ${escapeHtml(report.itemName)} report" data-report-id="${escapeHtml(report.id)}">
       <div class="card-topline"><span class="type-pill ${type}">${typeText}</span><span class="card-date">${escapeHtml(formatDate(report.itemDate))}</span></div>
+      <img class="report-card-photo hidden" data-report-photo="${escapeHtml(report.id)}" alt="Photo of ${escapeHtml(report.itemName)}" loading="lazy">
       <h3>${escapeHtml(report.itemName)}</h3><span class="category">${escapeHtml(report.category)}</span>
       <p class="card-description">${escapeHtml(summary)}</p>
       <div class="card-meta"><span class="meta-icon" aria-hidden="true">⌖</span><span>${escapeHtml(report.location)}</span></div>
@@ -75,6 +77,29 @@ import { firebaseDataApi } from './firebase-data.js';
       return;
     }
     container.innerHTML = reports.map(reportCard).join('');
+    loadReportCardPhotos(container);
+  }
+
+  function loadReportCardPhotos(container) {
+    $$('[data-report-photo]', container).forEach(async image => {
+      const reportId = image.dataset.reportPhoto;
+      let photoRequest;
+      try {
+        photoRequest = reportPhotoCache.get(reportId);
+        if (!photoRequest) {
+          photoRequest = api(`/reports/${encodeURIComponent(reportId)}/photo`).then(photo => photo || null);
+          reportPhotoCache.set(reportId, photoRequest);
+        }
+        const photo = await photoRequest;
+        if (photo && container.contains(image)) {
+          image.src = photo;
+          image.classList.remove('hidden');
+        }
+      } catch {
+        if (reportPhotoCache.get(reportId) === photoRequest) reportPhotoCache.delete(reportId);
+        // A report remains usable if its optional photo cannot be loaded.
+      }
+    });
   }
 
   function showView(name) {

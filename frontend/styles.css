@@ -631,6 +631,16 @@ a {
   margin:14px 0 4px;
   overflow-wrap:anywhere
 }
+.report-card-photo {
+  display: block;
+  width: 100%;
+  max-height: 190px;
+  aspect-ratio: 16 / 9;
+  margin: 11px 0 2px;
+  border-radius: 8px;
+  background: #eff3f5;
+  object-fit: contain;
+}
 .report-card .category {
   font:11px var(--sans);
   color:#718088
