@@ -11,12 +11,12 @@ import {
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 
 const firebaseConfig = {
-  apiKey: 'AIzaSyCtOjxB3SgLmShp7ok1RultdC4SjDnYIW4',
-  authDomain: 'sih26032.firebaseapp.com',
-  projectId: 'sih26032',
-  storageBucket: 'sih26032.firebasestorage.app',
-  messagingSenderId: '771485003169',
-  appId: '1:771485003169:web:bd3b1cb0497abd4fee6fe0'
+  apiKey: "AIzaSyDeABLGbOrm4MqGviOYADmYpg_bRv01Jxc",
+  authDomain: "campus-connect-9dad2.firebaseapp.com",
+  projectId: "campus-connect-9dad2",
+  storageBucket: "campus-connect-9dad2.firebasestorage.app",
+  messagingSenderId: "1041319641340",
+  appId: "1:1041319641340:web:191a683b74bec2a2401779"
 };
 
 export const auth = getAuth(initializeApp(firebaseConfig));
