@@ -1,0 +1,17 @@
+{
+  "name": "CampusConnect",
+  "short_name": "CampusConnect",
+  "description": "Campus lost and found",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f9fb",
+  "theme_color": "#022448",
+  "icons": [
+    {
+      "src": "assets/campusconnect-mark.png",
+      "sizes": "1280x1280",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

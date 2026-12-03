@@ -21,6 +21,8 @@ The local database defaults are for development only. Override them with `DB_URL
 
 The frontend uses the supplied visual design reference and screen prototypes in `frontend/reference/`, and calls `http://localhost:8080/api` by default. Change the `api-base` meta tag in `frontend/index.html` when the API runs elsewhere. Sign-in and sign-up use Firebase Authentication (email/password and Google); Spring verifies Firebase ID tokens and stores the account profile and report ownership in MySQL. See [docs/configuration.md](docs/configuration.md) for Firebase setup.
 
+The CampusConnect brand mark at `frontend/assets/campusconnect-mark.png` is used for the site header, loading screen, sign-in page, footer, favicon, and app icon.
+
 ## Project status
 
 The report API, Firebase-backed authentication, profile management, report ownership, and connected frontend are implemented. Production database migrations and automated tests remain future team work. See [PHASES.md](PHASES.md).

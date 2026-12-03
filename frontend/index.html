@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#022448">
   <meta name="api-base" content="http://localhost:8080/api">
+  <link rel="icon" type="image/png" href="assets/campusconnect-mark.png">
+  <link rel="apple-touch-icon" href="assets/campusconnect-mark.png">
+  <link rel="manifest" href="site.webmanifest">
   <title>CampusConnect — Lost & Found</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,10 +16,10 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <div class="startup" id="startup" aria-live="polite"><div class="startup-mark">C</div><span>CampusConnect</span><div class="startup-line"></div></div>
+  <div class="startup" id="startup" aria-live="polite"><img class="startup-mark" src="assets/campusconnect-mark.png" alt=""><span>CampusConnect</span><div class="startup-line"></div></div>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="#home" data-view-link="home" aria-label="CampusConnect home"><span class="brand-mark">C</span><span>Campus<span class="brand-light">Connect</span><small>LOST &amp; FOUND</small></span></a>
+      <a class="brand" href="#home" data-view-link="home" aria-label="CampusConnect home"><img class="brand-mark" src="assets/campusconnect-mark.png" alt=""><span>Campus<span class="brand-light">Connect</span><small>LOST &amp; FOUND</small></span></a>
       <nav class="main-nav" id="mainNav" aria-label="Main navigation">
         <a href="#home" data-view-link="home" class="nav-link active">Home</a>
         <a href="#overview" data-view-link="overview" class="nav-link">Overview</a>
@@ -84,7 +87,7 @@
 
     <section class="page-view hidden" data-page="auth" id="authPage">
       <div class="auth-layout"><div class="auth-intro"><div class="eyebrow">Your campus, connected</div><h1>Good things<br><span>start here.</span></h1><p>Sign in to report an item, keep track of your reports, and get updates on possible matches.</p><div class="auth-illustration"><span>✳</span><div><strong>Find what matters.</strong><small>One campus, a little more connected.</small></div></div></div>
-        <div class="auth-card"><div class="auth-brand"><span class="brand-mark">C</span><span><strong>CampusConnect</strong><small>LOST &amp; FOUND</small></span></div><h2 id="authHeading">Welcome back</h2><p class="auth-subtitle" id="authSubtitle">Sign in to continue to your account.</p>
+        <div class="auth-card"><div class="auth-brand"><img class="brand-mark" src="assets/campusconnect-mark.png" alt=""><span><strong>CampusConnect</strong><small>LOST &amp; FOUND</small></span></div><h2 id="authHeading">Welcome back</h2><p class="auth-subtitle" id="authSubtitle">Sign in to continue to your account.</p>
           <div class="auth-tabs" role="group" aria-label="Account action"><button type="button" class="auth-tab active" data-auth-mode="login" aria-pressed="true">Sign in</button><button type="button" class="auth-tab" data-auth-mode="signup" aria-pressed="false">Create account</button></div>
           <form id="loginForm" class="auth-form" novalidate><label class="field"><span>Email address</span><input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@college.edu"></label><label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required maxlength="72" placeholder="Enter your password"></label><div class="form-message" id="loginMessage" role="status" aria-live="polite"></div><button class="button button-primary auth-submit" type="submit">Sign in <span aria-hidden="true">→</span></button><p class="auth-switch">New to CampusConnect? <button type="button" data-auth-mode="signup">Create an account</button></p></form>
           <form id="signupForm" class="auth-form hidden" novalidate><label class="field"><span>Your name</span><input name="displayName" type="text" autocomplete="name" required maxlength="80" placeholder="How should we address you?"></label><label class="field"><span>Email address</span><input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@college.edu"></label><label class="field"><span>Password</span><input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="At least 8 characters"></label><label class="field"><span>Confirm password</span><input name="confirmPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Enter your password again"></label><div class="form-message" id="signupMessage" role="status" aria-live="polite"></div><button class="button button-primary auth-submit" type="submit">Create account <span aria-hidden="true">→</span></button><p class="auth-terms">Your sign-in is securely managed by Firebase Authentication.</p></form>
@@ -124,6 +127,6 @@
 
     <section class="page-view hidden" data-page="detail" id="detailPage"><button class="back-link" data-open="browse">← Back to reports</button><div id="detailContent"><div class="skeleton-card"><i class="skeleton skeleton-line"></i><i class="skeleton skeleton-line short"></i><i class="skeleton skeleton-line"></i></div></div></section>
   </main>
-  <footer class="site-footer"><div class="footer-inner"><a class="brand footer-brand" href="#home" data-view-link="home"><span class="brand-mark">C</span><span>Campus<span class="brand-light">Connect</span><small>LOST &amp; FOUND</small></span></a><span>Made for a more connected campus.</span><span class="footer-credit">A student project · <span id="footerYear"></span></span></div></footer>
+  <footer class="site-footer"><div class="footer-inner"><a class="brand footer-brand" href="#home" data-view-link="home"><img class="brand-mark" src="assets/campusconnect-mark.png" alt=""><span>Campus<span class="brand-light">Connect</span><small>LOST &amp; FOUND</small></span></a><span>Made for a more connected campus.</span><span class="footer-credit">A student project · <span id="footerYear"></span></span></div></footer>
 </body>
 </html>
