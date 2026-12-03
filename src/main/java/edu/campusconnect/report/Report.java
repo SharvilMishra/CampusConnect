@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
+import edu.campusconnect.auth.UserAccount;
 
 @Entity
 @Table(name = "reports", indexes = {
@@ -47,6 +48,10 @@ public class Report {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reporter_id")
+    private UserAccount reporter;
+
     protected Report() {}
 
     public Report(ReportType reportType, String itemName, String category, String description,
@@ -59,6 +64,12 @@ public class Report {
         this.itemDate = itemDate;
         this.contact = contact == null || contact.isBlank() ? null : contact.trim();
         this.status = ReportStatus.ACTIVE;
+    }
+
+    public Report(ReportType reportType, String itemName, String category, String description,
+                  String location, LocalDate itemDate, String contact, UserAccount reporter) {
+        this(reportType, itemName, category, description, location, itemDate, contact);
+        this.reporter = reporter;
     }
 
     @PrePersist
@@ -78,6 +89,7 @@ public class Report {
     public ReportStatus getStatus() { return status; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public UserAccount getReporter() { return reporter; }
 
     public void resolve() { this.status = ReportStatus.RESOLVED; }
 }

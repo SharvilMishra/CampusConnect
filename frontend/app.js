@@ -1,6 +1,8 @@
+import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.js';
+
 (() => {
   const API_BASE = (window.CAMPUSCONNECT_API_BASE || document.querySelector('meta[name="api-base"]')?.content || 'http://localhost:8080/api').replace(/\/$/, '');
-  const state = { activeReports: [], myReports: [], myFilter: 'ALL', currentDetailId: null, browseSeq: 0, detailSeq: 0, suggestionSeq: 0, matchSeq: 0, suggestionTimer: null };
+  const state = { activeReports: [], myReports: [], myFilter: 'ALL', currentDetailId: null, browseSeq: 0, detailSeq: 0, suggestionSeq: 0, matchSeq: 0, suggestionTimer: null, user: null, firebaseUser: null, googleEnabled: true, authMode: 'login', pendingAction: null };
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
@@ -9,9 +11,12 @@
   }
 
   async function api(path, options = {}) {
+    const headers = { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers };
+    if (state.firebaseUser) headers.Authorization = `Bearer ${await state.firebaseUser.getIdToken()}`;
     const response = await fetch(`${API_BASE}${path}`, {
       ...options,
-      headers: { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers }
+      credentials: 'omit',
+      headers
     });
     const body = response.status === 204 ? null : await response.json().catch(() => null);
     if (!response.ok) {
@@ -32,18 +37,6 @@
     if (!value) return 'Date not provided';
     const date = new Date(`${value}T12:00:00`);
     return new Intl.DateTimeFormat('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }).format(date);
-  }
-
-  function getLocalReportIds() {
-    try {
-      const value = JSON.parse(localStorage.getItem('campusconnect.myReportIds') || '[]');
-      return Array.isArray(value) ? [...new Set(value.filter(id => typeof id === 'string'))] : [];
-    } catch { return []; }
-  }
-
-  function saveLocalReportIds(ids) {
-    try { localStorage.setItem('campusconnect.myReportIds', JSON.stringify([...new Set(ids)].slice(-100))); }
-    catch { /* The reports still work when browser storage is unavailable. */ }
   }
 
   function reportCard(report) {
@@ -73,6 +66,102 @@
     $('#mainNav')?.classList.remove('open');
     $('#menuToggle')?.setAttribute('aria-expanded', 'false');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateAuthHeader() {
+    const signedIn = Boolean(state.user);
+    $('#guestActions').classList.toggle('hidden', signedIn);
+    $('#memberActions').classList.toggle('hidden', !signedIn);
+    $('#headerCta')?.classList.toggle('hidden', !signedIn);
+    if (signedIn) {
+      const initials = state.user.displayName.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'C';
+      $('#headerName').textContent = state.user.displayName;
+      $('#headerAvatar').textContent = initials;
+      $('#profileAvatar').textContent = initials;
+    }
+  }
+
+  function setAuthMode(mode) {
+    state.authMode = mode === 'signup' ? 'signup' : 'login';
+    const signup = state.authMode === 'signup';
+    $('#authHeading').textContent = signup ? 'Create your account' : 'Welcome back';
+    $('#authSubtitle').textContent = signup ? 'Join CampusConnect with your email and a password.' : 'Sign in to continue to your account.';
+    $('#signupForm').classList.toggle('hidden', !signup);
+    $('#loginForm').classList.toggle('hidden', signup);
+    $$('.auth-tab').forEach(tab => {
+      const active = tab.dataset.authMode === state.authMode;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-pressed', String(active));
+    });
+    $('#loginMessage').textContent = '';
+    $('#loginMessage').className = 'form-message';
+    $('#signupMessage').textContent = '';
+    $('#signupMessage').className = 'form-message';
+  }
+
+  function showAuth(mode = 'login', pendingAction = null) {
+    state.pendingAction = pendingAction;
+    setAuthMode(mode);
+    showView('auth');
+  }
+
+  async function finishSignIn(user) {
+    state.firebaseUser = user;
+    const session = await api('/auth/me');
+    state.user = session.authenticated ? session.user : null;
+    updateAuthHeader();
+    await Promise.all([loadHome(), loadBrowse(), loadMyReports()]);
+    await loadDashboard();
+    const next = state.pendingAction;
+    state.pendingAction = null;
+    if (next?.view === 'report') {
+      setReportType(next.type || 'LOST');
+      showView('report');
+    } else if (next?.view === 'detail' && next.id) {
+      await openDetail(next.id);
+    } else if (next?.view === 'myreports') {
+      showView('myreports');
+    } else if (next?.view === 'profile') {
+      showView('profile');
+      await loadProfile();
+    } else {
+      showView('overview');
+    }
+  }
+
+  async function loadSession() {
+    try {
+      state.firebaseUser = await authReady;
+      const [session, providers] = await Promise.all([api('/auth/me'), api('/auth/providers')]);
+      state.user = session.authenticated ? session.user : null;
+      state.googleEnabled = providers.google;
+      $('#googleSignIn').classList.toggle('hidden', !state.googleEnabled);
+      $('#googleHint').classList.toggle('hidden', state.googleEnabled);
+      updateAuthHeader();
+
+      return state.user;
+    } catch {
+      state.user = null;
+      state.googleEnabled = true;
+      updateAuthHeader();
+      return null;
+    }
+  }
+
+  async function startGoogleSignIn() {
+    try { await finishSignIn((await firebaseAuth.signInWithPopup(auth, googleProvider)).user); }
+    catch (error) { showAuthMessage($('#loginMessage'), firebaseError(error)); }
+  }
+
+  function firebaseError(error) {
+    const messages = { 'auth/invalid-credential': 'The email or password is incorrect.', 'auth/email-already-in-use': 'An account already uses this email.', 'auth/weak-password': 'Choose a stronger password.', 'auth/invalid-email': 'Enter a valid email address.', 'auth/popup-closed-by-user': 'Google sign-in was closed before it finished.', 'auth/operation-not-allowed': 'This sign-in method is not enabled in Firebase yet.', 'auth/unauthorized-domain': 'Add this website domain to Firebase Authentication’s authorized domains.' };
+    return messages[error.code] || 'Sign-in could not be completed. Please try again.';
+  }
+
+  function requireSignIn(action) {
+    if (state.user) return false;
+    showAuth('login', action);
+    return true;
   }
 
   function updateCategoryOptions(reports) {
@@ -146,17 +235,15 @@
   }
 
   async function loadMyReports() {
-    const ids = getLocalReportIds();
-    if (!ids.length) { state.myReports = []; renderMyReports(); return; }
+    if (!state.user) {
+      state.myReports = [];
+      $('#myReportsCount').textContent = 'Sign in required';
+      $('#myReportsList').innerHTML = '<div class="empty-state"><span class="empty-icon">♙</span><strong>Sign in to see your reports</strong><p>Your reports are attached to your CampusConnect account and stay private to you.</p><button class="button button-primary" data-show-auth="login">Sign in</button></div>';
+      return;
+    }
     $('#myReportsList').innerHTML = '<article class="skeleton-card"><i class="skeleton skeleton-line"></i><i class="skeleton skeleton-line short"></i><i class="skeleton skeleton-line"></i></article>'.repeat(3);
     try {
-      const results = await Promise.all(ids.map(async id => {
-        try { return await api(`/reports/${encodeURIComponent(id)}`); }
-        catch (error) { if (error.status === 404) return null; throw error; }
-      }));
-      state.myReports = results.filter(Boolean).sort((left, right) => String(right.createdAt).localeCompare(String(left.createdAt)));
-      const liveIds = state.myReports.map(report => report.id);
-      if (liveIds.length !== ids.length) saveLocalReportIds(liveIds);
+      state.myReports = await api('/reports/mine');
       renderMyReports();
     } catch (error) {
       $('#myReportsCount').textContent = 'Reports unavailable';
@@ -171,7 +258,8 @@
         api('/reports?status=RESOLVED')
       ]);
       $('#dashboardStats').innerHTML = `<article class="dashboard-stat"><span>Active Lost reports</span><strong>${active.filter(report => report.reportType === 'LOST').length}</strong><i class="lost-icon">↗</i></article><article class="dashboard-stat"><span>Active Found reports</span><strong>${active.filter(report => report.reportType === 'FOUND').length}</strong><i class="found-icon">✓</i></article><article class="dashboard-stat"><span>Resolved reports</span><strong>${resolved.length}</strong><i class="resolved-icon">♡</i></article>`;
-      renderCards($('#dashboardMyReports'), state.myReports.slice(0, 3), 'No reports saved here yet', 'Create a report from this browser to see it here.');
+      if (state.user) renderCards($('#dashboardMyReports'), state.myReports.slice(0, 3), 'No reports yet', 'Create a report and it will appear here.');
+      else $('#dashboardMyReports').innerHTML = '<div class="dashboard-empty">Sign in to keep track of the reports you submit. <button class="text-link" data-show-auth="login">Sign in →</button></div>';
       await renderMatchActivity();
     } catch (error) {
       $('#dashboardStats').innerHTML = `<div class="error-state dashboard-error"><strong>Overview unavailable</strong><p>${escapeHtml(error.message)}</p><button class="button button-outline" data-retry-dashboard="true">Try again</button></div>`;
@@ -180,6 +268,10 @@
 
   async function renderMatchActivity() {
     const container = $('#matchActivity');
+    if (!state.user) {
+      container.innerHTML = '<div class="dashboard-empty">Sign in to see possible matches for your Lost reports. <button class="text-link" data-show-auth="login">Sign in →</button></div>';
+      return;
+    }
     const lostReports = state.myReports.filter(report => report.reportType === 'LOST' && report.status === 'ACTIVE').slice(0, 3);
     if (!lostReports.length) {
       container.innerHTML = '<div class="dashboard-empty">Possible matches for your Lost reports will appear here. <button class="text-link" data-open="myreports">View your reports →</button></div>';
@@ -224,8 +316,9 @@
 
   function renderDetail(report) {
     const type = report.reportType === 'FOUND' ? 'found' : 'lost';
+    const isOwner = Boolean(state.user && state.myReports.some(owned => owned.id === report.id));
     const actions = report.status === 'ACTIVE'
-      ? `<div class="detail-actions">${type === 'lost' ? '<button class="button button-primary" data-load-matches="true">Check possible matches <span aria-hidden="true">→</span></button>' : ''}<button class="button button-outline" data-resolve="true">Mark as resolved</button></div>`
+      ? `<div class="detail-actions">${type === 'lost' ? '<button class="button button-primary" data-load-matches="true">Check possible matches <span aria-hidden="true">→</span></button>' : ''}${isOwner ? '<button class="button button-outline" data-resolve="true">Mark as resolved</button>' : ''}</div>`
       : '<span class="status-pill">RESOLVED</span>';
     $('#detailContent').innerHTML = `<div class="detail-layout"><article class="detail-card">
       <div class="card-topline"><span class="type-pill ${type}">${report.reportType}</span><span class="status-pill">${report.status}</span></div>
@@ -263,6 +356,7 @@
   }
 
   async function resolveCurrentReport(button) {
+    if (requireSignIn({ view: 'detail', id: state.currentDetailId })) return;
     if (!window.confirm('Mark this report as resolved? It will be removed from active browsing and matching.')) return;
     button.disabled = true;
     try {
@@ -291,6 +385,7 @@
 
   async function submitReport(event) {
     event.preventDefault();
+    if (requireSignIn({ view: 'report', type: $('#reportType').value })) return;
     clearFieldErrors();
     const form = event.currentTarget;
     const data = new FormData(form);
@@ -317,7 +412,6 @@
     };
     try {
       const created = await api('/reports', { method: 'POST', body: JSON.stringify(payload) });
-      saveLocalReportIds([...getLocalReportIds(), created.id]);
       $('#formMessage').textContent = 'Report submitted. Opening your report…';
       $('#formMessage').classList.add('success');
       form.reset();
@@ -345,6 +439,115 @@
     $$('[data-type-option]').forEach(option => option.classList.toggle('selected', option.dataset.typeOption === type));
   }
 
+  function showAuthMessage(target, message, kind = 'error') {
+    target.textContent = message;
+    target.className = `form-message ${kind}`;
+  }
+
+  async function submitLogin(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+    const button = $('.auth-submit', form);
+    const data = new FormData(form);
+    button.disabled = true;
+    button.textContent = 'Signing in…';
+    try {
+      await finishSignIn((await firebaseAuth.signInWithEmailAndPassword(auth, String(data.get('email')).trim(), String(data.get('password')))).user);
+    } catch (error) {
+      showAuthMessage($('#loginMessage'), firebaseError(error));
+    } finally {
+      button.disabled = false;
+      button.innerHTML = 'Sign in <span aria-hidden="true">→</span>';
+    }
+  }
+
+  async function submitSignup(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+    const data = new FormData(form);
+    const password = String(data.get('password') || '');
+    if (password !== String(data.get('confirmPassword') || '')) {
+      showAuthMessage($('#signupMessage'), 'The passwords do not match.');
+      return;
+    }
+    if (password.length < 8) {
+      showAuthMessage($('#signupMessage'), 'Use at least 8 characters for your password.');
+      return;
+    }
+    const button = $('.auth-submit', form);
+    button.disabled = true;
+    button.textContent = 'Creating account…';
+    try {
+      const credential = await firebaseAuth.createUserWithEmailAndPassword(auth, String(data.get('email')).trim(), password);
+      await firebaseAuth.updateProfile(credential.user, { displayName: String(data.get('displayName')).trim() });
+      await finishSignIn(credential.user);
+    } catch (error) {
+      showAuthMessage($('#signupMessage'), firebaseError(error));
+    } finally {
+      button.disabled = false;
+      button.innerHTML = 'Create account <span aria-hidden="true">→</span>';
+    }
+  }
+
+  async function loadProfile() {
+    if (!state.user) { requireSignIn({ view: 'profile' }); return; }
+    try {
+      const profile = await api('/profile');
+      state.user = profile;
+      if (state.firebaseUser && state.firebaseUser.displayName !== profile.displayName) {
+        await firebaseAuth.updateProfile(state.firebaseUser, { displayName: profile.displayName });
+      }
+      updateAuthHeader();
+      $('#profileDisplayName').textContent = profile.displayName;
+      $('#profileEmail').textContent = profile.email;
+      $('#profileNameInput').value = profile.displayName;
+      $('#profileEmailInput').value = profile.email;
+      const providers = state.firebaseUser?.providerData.map(provider => provider.providerId) || [];
+      $('#emailMethod').classList.toggle('hidden', !providers.includes('password'));
+      $('#googleMethod').classList.toggle('hidden', !providers.includes('google.com'));
+      $('#profileMessage').textContent = '';
+      $('#profileMessage').className = 'form-message';
+    } catch (error) {
+      showAuthMessage($('#profileMessage'), error.message);
+    }
+  }
+
+  async function saveProfile(event) {
+    event.preventDefault();
+    if (!event.currentTarget.reportValidity()) return;
+    if (!state.user) { requireSignIn({ view: 'profile' }); return; }
+    const button = $('button[type="submit"]', event.currentTarget);
+    button.disabled = true;
+    try {
+      const displayName = $('#profileNameInput').value.trim();
+      const profile = await api('/profile', { method: 'PATCH', body: JSON.stringify({ displayName }) });
+      await firebaseAuth.updateProfile(auth.currentUser, { displayName });
+      state.user = profile;
+      $('#profileDisplayName').textContent = profile.displayName;
+      $('#profileNameInput').value = profile.displayName;
+      updateAuthHeader();
+      showAuthMessage($('#profileMessage'), 'Your profile has been updated.', 'success');
+    } catch (error) {
+      showAuthMessage($('#profileMessage'), error.message);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function signOut() {
+    try { await firebaseAuth.signOut(auth); }
+    catch (error) { window.alert(firebaseError(error)); return; }
+    state.user = null;
+    state.firebaseUser = null;
+    state.myReports = [];
+    updateAuthHeader();
+    await Promise.all([loadMyReports(), loadHome(), loadBrowse()]);
+    await loadDashboard();
+    showView('home');
+  }
+
   function goToBrowse(query = '') {
     $('#browseSearch').value = query;
     $('#typeFilter').value = '';
@@ -358,20 +561,33 @@
     if (viewLink) {
       event.preventDefault();
       const view = viewLink.dataset.viewLink;
+      if (view === 'report' && requireSignIn({ view: 'report', type: $('#reportType').value || 'LOST' })) return;
+      if (view === 'myreports' && requireSignIn({ view: 'myreports' })) return;
       showView(view);
       if (view === 'browse') loadBrowse();
-      if (view === 'myreports') loadMyReports();
+      if (view === 'myreports') {
+        if (requireSignIn({ view: 'myreports' })) return;
+        loadMyReports();
+      }
+      if (view === 'profile') { if (requireSignIn({ view: 'profile' })) return; loadProfile(); }
       if (view === 'overview') loadMyReports().then(loadDashboard);
       return;
     }
+    const authButton = event.target.closest('[data-show-auth]');
+    if (authButton) { showAuth(authButton.dataset.showAuth); return; }
     const openReport = event.target.closest('[data-open-report]');
-    if (openReport) { setReportType(openReport.dataset.openReport); showView('report'); clearFieldErrors(); return; }
+    if (openReport) {
+      const type = openReport.dataset.openReport;
+      if (requireSignIn({ view: 'report', type })) return;
+      setReportType(type); showView('report'); clearFieldErrors(); return;
+    }
     const open = event.target.closest('[data-open]');
     if (open) {
       const view = open.dataset.open;
       showView(view);
       if (view === 'browse') loadBrowse();
-      if (view === 'myreports') loadMyReports();
+      if (view === 'myreports') { if (requireSignIn({ view: 'myreports' })) return; loadMyReports(); }
+      if (view === 'profile') { if (requireSignIn({ view: 'profile' })) return; loadProfile(); }
       if (view === 'overview') loadMyReports().then(loadDashboard);
       return;
     }
@@ -394,6 +610,9 @@
     if (event.target.closest('[data-back-to-detail]')) { openDetail(state.currentDetailId); return; }
     const resolve = event.target.closest('[data-resolve]');
     if (resolve) { resolveCurrentReport(resolve); return; }
+    const authMode = event.target.closest('[data-auth-mode]');
+    if (authMode) { setAuthMode(authMode.dataset.authMode); return; }
+    if (event.target.closest('[data-back-to-auth]')) { showAuth('login'); return; }
     if (event.target.closest('[data-retry-dashboard]')) { loadMyReports().then(loadDashboard); return; }
     if (event.target.closest('[data-retry]')) { loadHome(); loadBrowse(); }
   });
@@ -405,6 +624,11 @@
 
   $('#homeSearchForm').addEventListener('submit', event => { event.preventDefault(); goToBrowse($('#homeSearch').value.trim()); });
   $('#reportForm').addEventListener('submit', submitReport);
+  $('#loginForm').addEventListener('submit', submitLogin);
+  $('#signupForm').addEventListener('submit', submitSignup);
+  $('#profileForm').addEventListener('submit', saveProfile);
+  $('#googleSignIn').addEventListener('click', startGoogleSignIn);
+  $('#logoutButton').addEventListener('click', signOut);
   $$('[data-type-option]').forEach(option => option.addEventListener('click', () => setReportType(option.dataset.typeOption)));
   $('#browseSearch').addEventListener('input', () => {
     clearTimeout(state.browseTimer);
@@ -426,7 +650,7 @@
   $('#footerYear').textContent = new Date().getFullYear();
   $('#itemDate').max = localDateValue();
   $('#itemDate').value = localDateValue();
-  Promise.all([loadHome(), loadBrowse(), loadMyReports()])
-    .then(loadDashboard)
+  Promise.all([loadHome(), loadBrowse(), loadSession()])
+    .then(() => Promise.all([loadMyReports(), loadDashboard()]))
     .finally(() => setTimeout(() => $('#startup').classList.add('done'), 220));
 })();

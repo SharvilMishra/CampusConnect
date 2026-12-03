@@ -15,4 +15,7 @@ spring:
 server:
   port: ${PORT:8080}
 campusconnect:
+  firebase:
+    project-id: ${FIREBASE_PROJECT_ID:sih26032}
   seed-demo-data: ${SEED_DEMO_DATA:false}
+  frontend-url: ${FRONTEND_URL:http://localhost:5500/}

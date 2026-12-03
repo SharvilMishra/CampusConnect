@@ -9,8 +9,8 @@ The project overview defines CampusConnect as a campus Lost & Found application 
 
 ## Decision
 
-Keep all project work in the CampusConnect directory. Focus the MVP on Lost/Found reports, browsing, search, match suggestions, overview, local My Reports, and resolution.
+Keep all project work in the CampusConnect directory. Focus the MVP on Lost/Found reports, browsing, search, match suggestions, overview, Firebase authentication, account profiles, owned My Reports, and resolution.
 
 ## Consequences
 
-The project has one root and one Git repository. Authentication, moderation, image uploads, and public deployment remain future work.
+The project has one root and one Git repository. Moderation, image uploads, production deployment, and privacy controls for report contact details remain future work.

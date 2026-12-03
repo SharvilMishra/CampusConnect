@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Spline+Sans+Mono:wght@400;500&family=Tinos:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script defer src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </head>
 <body>
   <div class="startup" id="startup" aria-live="polite"><div class="startup-mark">C</div><span>CampusConnect</span><div class="startup-line"></div></div>
@@ -24,7 +24,9 @@
         <a href="#my-reports" data-view-link="myreports" class="nav-link">My reports</a>
         <a href="#report" data-view-link="report" class="nav-link">Report an item</a>
       </nav>
-      <button class="button button-primary header-cta" type="button" data-open-report="LOST">Report lost item <span aria-hidden="true">↗</span></button>
+      <div class="guest-actions" id="guestActions"><button class="button button-outline sign-in-button" data-show-auth="login">Sign in</button></div>
+      <div class="member-actions hidden" id="memberActions"><button class="profile-shortcut" data-view-link="profile"><span class="profile-avatar" id="headerAvatar">C</span><span id="headerName">Profile</span></button><button class="sign-out-link" id="logoutButton">Sign out</button></div>
+      <button class="button button-primary header-cta" id="headerCta" type="button" data-open-report="LOST">Report lost item <span aria-hidden="true">↗</span></button>
       <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
     </div>
   </header>
@@ -69,7 +71,7 @@
       <div class="dashboard-stats" id="dashboardStats"><article class="dashboard-stat"><span>Active Lost reports</span><strong class="skeleton skeleton-number"></strong></article><article class="dashboard-stat"><span>Active Found reports</span><strong class="skeleton skeleton-number"></strong></article><article class="dashboard-stat"><span>Resolved reports</span><strong class="skeleton skeleton-number"></strong></article></div>
       <div class="dashboard-grid">
         <section class="dashboard-panel activity-panel"><div class="dashboard-panel-heading"><div><div class="eyebrow">For reports you submitted here</div><h2>Recent possible-match activity</h2></div><span class="panel-spark">✳</span></div><div id="matchActivity"><div class="dashboard-empty">Loading possible matches…</div></div><button class="text-link" data-open="myreports">Manage my reports <span aria-hidden="true">→</span></button></section>
-        <section class="dashboard-panel manage-panel"><div class="eyebrow">Keep track of your items</div><h2>Your reports</h2><p>Reports created in this browser appear here. They are saved locally; there is no account system yet.</p><div id="dashboardMyReports"><div class="dashboard-empty">Loading your reports…</div></div><button class="button button-outline" data-open="myreports">View my reports <span aria-hidden="true">→</span></button></section>
+        <section class="dashboard-panel manage-panel"><div class="eyebrow">Keep track of your items</div><h2>Your reports</h2><p>Reports submitted from your account appear here.</p><div id="dashboardMyReports"><div class="dashboard-empty">Loading your reports…</div></div><button class="button button-outline" data-open="myreports">View my reports <span aria-hidden="true">→</span></button></section>
       </div>
     </section>
 
@@ -78,6 +80,23 @@
       <div class="browse-toolbar"><label class="search-input-wrap browse-search"><span class="search-icon" aria-hidden="true">⌕</span><input id="browseSearch" type="search" placeholder="Search items, places, keywords…" autocomplete="off" list="searchSuggestions"></label><label class="select-wrap"><span>Type</span><select id="typeFilter"><option value="">All reports</option><option value="LOST">Lost</option><option value="FOUND">Found</option></select></label><label class="select-wrap"><span>Category</span><select id="categoryFilter"><option value="">All categories</option></select></label></div>
       <div class="results-meta"><span id="resultsCount">Loading reports…</span><span class="results-note"><span class="status-dot"></span> Showing active reports</span></div>
       <div class="report-grid browse-grid" id="reportList"><article class="skeleton-card"><i class="skeleton skeleton-line"></i><i class="skeleton skeleton-line short"></i><i class="skeleton skeleton-line"></i></article><article class="skeleton-card"><i class="skeleton skeleton-line"></i><i class="skeleton skeleton-line short"></i><i class="skeleton skeleton-line"></i></article><article class="skeleton-card"><i class="skeleton skeleton-line"></i><i class="skeleton skeleton-line short"></i><i class="skeleton skeleton-line"></i></article></div>
+    </section>
+
+    <section class="page-view hidden" data-page="auth" id="authPage">
+      <div class="auth-layout"><div class="auth-intro"><div class="eyebrow">Your campus, connected</div><h1>Good things<br><span>start here.</span></h1><p>Sign in to report an item, keep track of your reports, and get updates on possible matches.</p><div class="auth-illustration"><span>✳</span><div><strong>Find what matters.</strong><small>One campus, a little more connected.</small></div></div></div>
+        <div class="auth-card"><div class="auth-brand"><span class="brand-mark">C</span><span><strong>CampusConnect</strong><small>LOST &amp; FOUND</small></span></div><h2 id="authHeading">Welcome back</h2><p class="auth-subtitle" id="authSubtitle">Sign in to continue to your account.</p>
+          <div class="auth-tabs" role="group" aria-label="Account action"><button type="button" class="auth-tab active" data-auth-mode="login" aria-pressed="true">Sign in</button><button type="button" class="auth-tab" data-auth-mode="signup" aria-pressed="false">Create account</button></div>
+          <form id="loginForm" class="auth-form" novalidate><label class="field"><span>Email address</span><input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@college.edu"></label><label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required maxlength="72" placeholder="Enter your password"></label><div class="form-message" id="loginMessage" role="status" aria-live="polite"></div><button class="button button-primary auth-submit" type="submit">Sign in <span aria-hidden="true">→</span></button><p class="auth-switch">New to CampusConnect? <button type="button" data-auth-mode="signup">Create an account</button></p></form>
+          <form id="signupForm" class="auth-form hidden" novalidate><label class="field"><span>Your name</span><input name="displayName" type="text" autocomplete="name" required maxlength="80" placeholder="How should we address you?"></label><label class="field"><span>Email address</span><input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@college.edu"></label><label class="field"><span>Password</span><input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="At least 8 characters"></label><label class="field"><span>Confirm password</span><input name="confirmPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Enter your password again"></label><div class="form-message" id="signupMessage" role="status" aria-live="polite"></div><button class="button button-primary auth-submit" type="submit">Create account <span aria-hidden="true">→</span></button><p class="auth-terms">Your sign-in is securely managed by Firebase Authentication.</p></form>
+          <div class="auth-divider"><span></span><small>OR CONTINUE WITH</small><span></span></div><button class="google-button" id="googleSignIn" type="button"><span class="google-g" aria-hidden="true">G</span><span>Continue with Google</span></button><p class="google-hint hidden" id="googleHint">Enable Google sign-in in Firebase Authentication to use this option.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-view hidden" data-page="profile" id="profilePage">
+      <div class="page-heading"><div><div class="eyebrow">Your account</div><h1>Profile</h1><p>Manage your CampusConnect account details and sign-in methods.</p></div></div>
+      <div class="profile-layout"><section class="profile-card"><div class="profile-large-avatar" id="profileAvatar">C</div><div><h2 id="profileDisplayName">Your profile</h2><p id="profileEmail">Email address</p></div><div class="profile-divider"></div><div class="profile-methods"><strong>Sign-in methods</strong><span id="emailMethod">Email and password</span><span id="googleMethod">Google</span></div></section>
+        <section class="profile-card profile-edit-card"><div class="eyebrow">Personal details</div><h2>Edit profile</h2><p>Your email address is used to sign in and cannot be changed here.</p><form id="profileForm" novalidate><label class="field"><span>Display name</span><input id="profileNameInput" name="displayName" required maxlength="80" autocomplete="name"></label><label class="field"><span>Email address</span><input id="profileEmailInput" type="email" disabled></label><div class="form-message" id="profileMessage" role="status" aria-live="polite"></div><button class="button button-primary" type="submit">Save changes <span aria-hidden="true">→</span></button></form></section></div>
     </section>
 
     <section class="page-view hidden" data-page="report" id="reportPage">
@@ -95,7 +114,7 @@
     </section>
 
     <section class="page-view hidden" data-page="myreports" id="myReportsPage">
-      <div class="page-heading"><div><div class="eyebrow">Saved on this browser</div><h1>My reports</h1><p>Only reports submitted from this browser are listed here. Sign-in is not part of this demo yet.</p></div><button class="button button-primary" data-open-report="LOST">＋ Report an item</button></div>
+      <div class="page-heading"><div><div class="eyebrow">Your account</div><h1>My reports</h1><p>Reports submitted from your account stay available when you sign in again.</p></div><button class="button button-primary" data-open-report="LOST">＋ Report an item</button></div>
       <div class="my-reports-toolbar"><label class="search-input-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="myReportsSearch" type="search" placeholder="Search my reports…" autocomplete="off"></label><span class="my-reports-count" id="myReportsCount">Loading reports…</span></div>
       <div class="report-tabs" role="group" aria-label="Filter my reports"><button class="report-tab active" data-my-filter="ALL" aria-pressed="true">All</button><button class="report-tab" data-my-filter="LOST" aria-pressed="false">Lost</button><button class="report-tab" data-my-filter="FOUND" aria-pressed="false">Found</button><button class="report-tab" data-my-filter="ACTIVE" aria-pressed="false">Active</button><button class="report-tab" data-my-filter="RESOLVED" aria-pressed="false">Resolved</button></div>
       <div class="report-grid browse-grid" id="myReportsList"><article class="skeleton-card"><i class="skeleton skeleton-line"></i><i class="skeleton skeleton-line short"></i><i class="skeleton skeleton-line"></i></article></div>

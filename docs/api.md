@@ -1,6 +1,17 @@
 # API Contract
 
-Base URL: `http://localhost:8080/api`. JSON is used for request and response bodies. Browse returns active reports unless `status` is supplied. There is no authentication in this MVP.
+Base URL: `http://localhost:8080/api`. JSON is used for request and response bodies. Browse returns active reports unless `status` is supplied. Protected endpoints require `Authorization: Bearer <Firebase ID token>` from the signed-in Firebase user.
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| GET | `/auth/providers` | Public | Lists supported sign-in methods |
+| GET | `/auth/me` | Public | Returns the signed-in CampusConnect profile, or `authenticated: false` |
+| GET/PATCH | `/profile` | Signed in | View or update the display name |
+| GET | `/reports/mine` | Signed in | List reports owned by the current account |
+| POST | `/reports` | Signed in | Create a report owned by the current account |
+| PATCH | `/reports/{id}/status` | Owner only | Resolve an active report |
+
+Public report browsing, report details, suggestions, and match results do not require a token.
 
 ## Endpoints
 

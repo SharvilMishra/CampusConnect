@@ -2,12 +2,17 @@ package edu.campusconnect.common;
 
 import edu.campusconnect.report.InvalidStatusTransitionException;
 import edu.campusconnect.report.ReportNotFoundException;
+import edu.campusconnect.auth.UserAccountNotFoundException;
+import edu.campusconnect.auth.EmailAlreadyRegisteredException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -16,6 +21,31 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    @ExceptionHandler(EmailAlreadyRegisteredException.class)
+    ResponseEntity<ApiError> emailConflict(EmailAlreadyRegisteredException ex, HttpServletRequest request) {
+        return response(HttpStatus.CONFLICT, ex.getMessage(), request, Map.of());
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ResponseEntity<ApiError> dataConflict(DataIntegrityViolationException ex, HttpServletRequest request) {
+        return response(HttpStatus.CONFLICT, "A record with these details already exists", request, Map.of());
+    }
+
+    @ExceptionHandler(UserAccountNotFoundException.class)
+    ResponseEntity<ApiError> accountNotFound(UserAccountNotFoundException ex, HttpServletRequest request) {
+        return response(HttpStatus.NOT_FOUND, ex.getMessage(), request, Map.of());
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    ResponseEntity<ApiError> authenticationFailed(AuthenticationException ex, HttpServletRequest request) {
+        return response(HttpStatus.UNAUTHORIZED, "Email or password is incorrect", request, Map.of());
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    ResponseEntity<ApiError> accessDenied(AccessDeniedException ex, HttpServletRequest request) {
+        return response(HttpStatus.FORBIDDEN, "You do not have access to this resource", request, Map.of());
+    }
+
     @ExceptionHandler(ReportNotFoundException.class)
     ResponseEntity<ApiError> notFound(ReportNotFoundException ex, HttpServletRequest request) {
         return response(HttpStatus.NOT_FOUND, ex.getMessage(), request, Map.of());

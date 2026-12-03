@@ -19,11 +19,11 @@ CampusConnect is a Java mini-project for campus Lost & Found reports. Students c
 
 The local database defaults are for development only. Override them with `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` as described in [docs/configuration.md](docs/configuration.md). To load 36 sample reports into an empty database, set `SEED_DEMO_DATA=true` before starting the API.
 
-The frontend uses the supplied visual design reference and screen prototypes in `frontend/reference/`, and calls `http://localhost:8080/api` by default. Change the `api-base` meta tag in `frontend/index.html` when the API runs elsewhere. “My Reports” is a browser-local convenience until authentication and reporter ownership are implemented.
+The frontend uses the supplied visual design reference and screen prototypes in `frontend/reference/`, and calls `http://localhost:8080/api` by default. Change the `api-base` meta tag in `frontend/index.html` when the API runs elsewhere. Sign-in and sign-up use Firebase Authentication (email/password and Google); Spring verifies Firebase ID tokens and stores the account profile and report ownership in MySQL. See [docs/configuration.md](docs/configuration.md) for Firebase setup.
 
 ## Project status
 
-The report API and connected frontend are implemented. Authentication, authorization, production database migrations, and automated tests remain future team work. See [PHASES.md](PHASES.md).
+The report API, Firebase-backed authentication, profile management, report ownership, and connected frontend are implemented. Production database migrations and automated tests remain future team work. See [PHASES.md](PHASES.md).
 
 ## Documentation
 
