@@ -1,0 +1,338 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Reports — CampusConnect</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#022448',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1E3A5F',
+        'on-primary-container': '#EBF1FF',
+        'secondary': '#006398',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E7F2FF',
+        'on-secondary-container': '#003351',
+        'tertiary': '#7B5823',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFEEDC',
+        'on-tertiary-container': '#452B00',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#690005',
+        'background': '#F7F9FB',
+        'on-background': '#191C1E',
+        'surface': '#F7F9FB',
+        'surface-dim': '#D8DADC',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F2F4F6',
+        'surface-container': '#ECEEF0',
+        'surface-container-high': '#E6E8EA',
+        'surface-container-highest': '#E0E3E5',
+        'on-surface': '#191C1E',
+        'surface-variant': '#E0E2EB',
+        'on-surface-variant': '#43474E',
+        'outline': '#74777F',
+        'outline-variant': '#C4C6CF',
+        'inverse-surface': '#2D3133',
+        'inverse-on-surface': '#EFF1F3',
+        'inverse-primary': '#ADC8F5',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Tinos"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;family=Tinos:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-30 bg-surface-container-lowest border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <a href="../home/Home.html" class="flex items-center gap-2.5 shrink-0">
+          <span class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+          </span>
+          <span class="font-headline text-title-lg text-primary" data-design-text-token="title-lg">CampusConnect</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6" aria-label="Primary navigation">
+          <a href="../home/Home.html" class="font-label text-label-lg text-on-surface-variant hover:text-primary py-5" data-design-text-token="label-lg">Home</a>
+          <a href="../browse-items/BrowseItems.html" class="font-label text-label-lg text-on-surface-variant hover:text-primary py-5" data-design-text-token="label-lg">Browse Items</a>
+          <a href="../home/Home.html#how-it-works" class="font-label text-label-lg text-on-surface-variant hover:text-primary py-5" data-design-text-token="label-lg">How It Works</a>
+        </nav>
+
+        <div class="hidden md:flex items-center gap-3">
+          <a href="../overview/Overview.html" aria-current="page" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-secondary-container text-on-secondary-container font-label text-label-lg" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_circle</span>
+            <span>Profile</span>
+          </a>
+          <a href="../report-item/ReportItem.html" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
+            <span>Report an Item</span>
+          </a>
+        </div>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded text-on-surface-variant hover:bg-surface-container">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Account Sidebar -->
+      <aside class="lg:col-span-3 bg-surface-container-lowest border border-outline-variant rounded-md p-4 flex flex-col gap-1">
+        <div class="px-3 py-2 mb-2 border-b border-outline-variant/60">
+          <span class="block font-title text-title-md text-on-surface" data-design-text-token="title-md">Ananya Verma</span>
+          <span class="block text-body-sm text-on-surface-variant" data-design-text-token="body-sm">B.Tech CSE · Sample Student</span>
+        </div>
+        <a href="../overview/Overview.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg" data-design-text-token="label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+          <span>Overview</span>
+        </a>
+        <a href="../my-reports/MyReports.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2.5 rounded bg-secondary-container text-on-secondary-container font-label text-label-lg" data-design-text-token="label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+          <span>My Reports</span>
+        </a>
+        <a href="../possible-matches/PossibleMatches.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg" data-design-text-token="label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">compare_arrows</span>
+          <span>Recent Matches</span>
+        </a>
+        <a href="../overview/Overview.html#profile" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg" data-design-text-token="label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+          <span>Profile</span>
+        </a>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 flex flex-col gap-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h1 class="font-headline text-headline-lg-mobile sm:text-headline-lg text-primary" data-design-text-token="headline-lg">My Reports</h1>
+            <p class="text-body-md text-on-surface-variant mt-1" data-design-text-token="body-md">Track your submitted Lost and Found items and mark them as Resolved once returned.</p>
+          </div>
+          <a href="../report-item/ReportItem.html" class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container shrink-0" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span>New Report</span>
+          </a>
+        </div>
+
+        <!-- Tabs & Search -->
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-1.5" role="tablist">
+            <button type="button" role="tab" aria-selected="true" class="px-3.5 py-1.5 rounded bg-primary text-on-primary font-label text-label-md" data-design-text-token="label-md">All (3)</button>
+            <button type="button" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md" data-design-text-token="label-md">Lost (2)</button>
+            <button type="button" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md" data-design-text-token="label-md">Found (1)</button>
+            <button type="button" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md" data-design-text-token="label-md">Active (2)</button>
+            <button type="button" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md" data-design-text-token="label-md">Resolved (1)</button>
+          </div>
+          <div class="relative sm:w-64 flex items-center">
+            <span class="material-symbols-outlined text-outline text-[18px] absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search my reports..." class="w-full pl-9 pr-3 py-2 rounded border border-outline-variant bg-surface-container-lowest text-body-sm text-on-surface placeholder:text-outline focus:border-secondary focus:ring-2 focus:ring-secondary/20">
+          </div>
+        </div>
+
+        <!-- Toast Feedback -->
+        <div id="resolved-toast" class="hidden p-4 rounded-md bg-success-container border border-success/30 text-on-success-container flex items-center justify-between gap-3" role="status">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Report marked as Resolved. Active match suggestions have been updated.</span>
+          </div>
+        </div>
+
+        <!-- Reports List -->
+        <div class="flex flex-col gap-4">
+          <!-- Report Row 1 -->
+          <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA09OY5NngAKWHZCfqnWlYRmgK3nv-7PtlkTy6VIBTN7WwhfqUlRkpoyRamU1sFaWyygcErrN3uuWRmVfPmA8c0uXkAHCwe7K4MdgIGjWyyMjxOAfEOWf1hH0fBhIG9tXoRj2tdXZr9qPVISDpM1jgw-Obbpa4FSOAL8zDzPkb_m-UfnGfvu7kO-gRAraJG0DxkBRtfhMTU_QVmKbR2HcDHiTmIOYu4UArbngs9MPBtgrudpcFoUYHZiHgh" alt="Blue Insulated Water Bottle" class="w-16 h-16 rounded object-cover border border-outline-variant/60 shrink-0">
+              <div class="flex flex-col gap-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm" data-design-text-token="label-sm">LOST</span>
+                  <span id="status-1042" class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface font-label text-label-sm" data-design-text-token="label-sm">ACTIVE</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">RPT-1042</span>
+                </div>
+                <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Blue Insulated Water Bottle</h2>
+                <p class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Central Library · 2nd Floor · Dec 1, 2026</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+              <a href="../item-details/ItemDetails.html" class="px-3.5 py-2 rounded border border-outline-variant bg-surface-container-lowest font-label text-label-md text-on-surface hover:bg-surface-container-low" data-design-text-token="label-md">View</a>
+              <a href="../possible-matches/PossibleMatches.html" class="px-3.5 py-2 rounded bg-secondary-container text-on-secondary-container font-label text-label-md hover:bg-secondary hover:text-on-secondary" data-design-text-token="label-md">Matches (3)</a>
+              <button type="button" id="resolve-btn-1042" class="px-3.5 py-2 rounded bg-success text-on-success font-label text-label-md hover:bg-primary" data-design-text-token="label-md">Mark as Resolved</button>
+            </div>
+          </article>
+
+          <!-- Report Row 2 -->
+          <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDoOFAt09bRCixfbQrv74N7JiSuty3Fsim9z-Cc4qFOhNI-I-rzS824cmGGtQ2rMbFb51xYCtd4n9ENxGUQWUAs2C628zdMFnr_2ERWkpijs7Svt_Pdb7rDIgs-aMUPM-uQPOZ13mjkXg3Qff4jbgdgslPyC0bWMGFvvfLGHxb94U1E-XCTuCMdngt5SNQTfumXrdUrHlPm2DASRcky1RhFzWJzqiz85MYtwhEIUiGF5t0xny4TrA" alt="Spiral Engineering Notebook" class="w-16 h-16 rounded object-cover border border-outline-variant/60 shrink-0">
+              <div class="flex flex-col gap-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">FOUND</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface font-label text-label-sm" data-design-text-token="label-sm">ACTIVE</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">RPT-1034</span>
+                </div>
+                <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Spiral Engineering Notebook</h2>
+                <p class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Central Library · Reading Room · Nov 28, 2026</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+              <a href="../item-details/ItemDetails.html" class="px-3.5 py-2 rounded border border-outline-variant bg-surface-container-lowest font-label text-label-md text-on-surface hover:bg-surface-container-low" data-design-text-token="label-md">View</a>
+              <button type="button" class="px-3.5 py-2 rounded bg-success text-on-success font-label text-label-md hover:bg-primary" data-design-text-token="label-md">Mark as Resolved</button>
+            </div>
+          </article>
+
+          <!-- Report Row 3 -->
+          <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD6TzSEfzxCkeajK91p0B2xff3lgzXuDd8otsFvQgsgXRfd1PEbf8mDsCiOxAm7jQREYCrlRPL1XWsv5FS1SDEireSD0muzGJcIeGwGTcJ_ItOm5MU5xP9oGiXqBULHm3Nop-JVRi3dFMlWff-OZeDkBvmT0-lC0q8X6dV5TazuMfuY4VONh1mUdLhQXydHLENu5AShAlAS0z-6Q2aBV_aQSskbqmvMFfcAMuDNuwvrDdsL2Gf3kQ" alt="Silver Keys with Blue Tag" class="w-16 h-16 rounded object-cover border border-outline-variant/60 shrink-0">
+              <div class="flex flex-col gap-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm" data-design-text-token="label-sm">LOST</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">RESOLVED</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">RPT-1030</span>
+                </div>
+                <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Silver Keys with Blue Tag</h2>
+                <p class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Sports Ground · Bleachers · Nov 26, 2026</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+              <a href="../item-details/ItemDetails.html" class="px-3.5 py-2 rounded border border-outline-variant bg-surface-container-lowest font-label text-label-md text-on-surface hover:bg-surface-container-low" data-design-text-token="label-md">View</a>
+            </div>
+          </article>
+        </div>
+      </main>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <dialog id="resolve-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="modal-resolve-title" aria-describedby="modal-resolve-desc" class="bg-surface-container-lowest border border-outline-variant rounded-md shadow-lg p-0 max-w-md w-full backdrop:bg-on-surface/40">
+      <header class="flex items-start justify-between gap-4 px-6 pt-6 pb-3">
+        <div>
+          <h2 id="modal-resolve-title" class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Mark report as Resolved?</h2>
+          <p id="modal-resolve-desc" class="text-body-sm text-on-surface-variant mt-1" data-design-text-token="body-sm">This confirms the item has been returned or closed and removes it from active match suggestions.</p>
+        </div>
+        <button id="modal-close-x" type="button" aria-label="Close dialog" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <footer class="flex items-center justify-end gap-3 px-6 py-4 bg-surface-container-low border-t border-outline-variant/60 rounded-b-md mt-2">
+        <button id="modal-cancel" type="button" class="px-4 py-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label-lg hover:bg-surface-container" data-design-text-token="label-lg">Cancel</button>
+        <button id="modal-confirm" type="button" class="px-4 py-2 rounded bg-success text-on-success font-label text-label-lg hover:bg-primary" data-design-text-token="label-lg">Confirm Resolved</button>
+      </footer>
+    </dialog>
+
+    <!-- Footer -->
+    <footer class="bg-surface-container-lowest border-t border-outline-variant mt-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <p class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+          CampusConnect · Privacy note: Optional contact details are only shared when explicitly permitted.
+        </p>
+        <nav class="flex flex-wrap items-center gap-6 text-body-sm text-on-surface-variant" aria-label="Footer navigation">
+          <a href="../home/Home.html" class="hover:text-primary" data-design-text-token="body-sm">Home</a>
+          <a href="../browse-items/BrowseItems.html" class="hover:text-primary" data-design-text-token="body-sm">Browse Items</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const resolveBtn = document.getElementById('resolve-btn-1042');
+    const modal = document.getElementById('resolve-modal');
+    const cancelBtn = document.getElementById('modal-cancel');
+    const closeX = document.getElementById('modal-close-x');
+    const confirmBtn = document.getElementById('modal-confirm');
+    const toast = document.getElementById('resolved-toast');
+    const statusBadge = document.getElementById('status-1042');
+
+    if (resolveBtn && modal) {
+      resolveBtn.addEventListener('click', () => modal.showModal());
+      cancelBtn.addEventListener('click', () => modal.close());
+      closeX.addEventListener('click', () => modal.close());
+      confirmBtn.addEventListener('click', () => {
+        modal.close();
+        toast.classList.remove('hidden');
+        statusBadge.textContent = 'RESOLVED';
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm';
+        resolveBtn.classList.add('hidden');
+      });
+    }
+  </script>
+
+
+</body></html>

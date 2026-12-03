@@ -16,6 +16,8 @@ Give students one place to report and search for belongings lost or found on cam
 3. Suggest item names by prefix.
 4. Rank active Found reports for a Lost report with an explainable score.
 5. Resolve an active report and exclude it from default browsing and matching.
+6. Show overview counts and recent possible matches for reports submitted from the same browser.
+7. Let the same browser filter and review its submitted reports. This local-only feature is a demo convenience, not account ownership.
 
 ## Constraints and non-goals
 

@@ -15,3 +15,7 @@ Spring MVC routes HTTP requests to `ReportController`. `ReportService` validates
 ## Index lifecycle and trade-off
 
 At startup, every persisted report is loaded into the in-memory HashMap and Trie. Creating a report adds it to both. Status changes mutate the indexed report, and search/matches filter to ACTIVE. This is suitable for a single demo instance; a multi-instance deployment needs shared search or index invalidation. The current browse search scans the indexed reports and is intended for small class-project datasets.
+
+## Frontend overview and report ownership
+
+The dashboard counts reports through the existing API and asks for matches for up to three active Lost reports submitted in the current browser. My Reports stores those report UUIDs in local storage and fetches their current records from the API. No owner identity is stored by the backend, so the local list is a single-browser convenience and must not be treated as access control.

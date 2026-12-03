@@ -5,12 +5,12 @@
 
 ## Context
 
-The project overview defines CampusConnect as a campus Lost & Found application with search and possible-match ranking. The surrounding workspace contains a different Smart Campus planning project.
+The project overview defines CampusConnect as a campus Lost & Found application with search and possible-match ranking. The user requested that this workspace contain only CampusConnect.
 
 ## Decision
 
-Build CampusConnect in its own directory. Preserve the existing Smart Campus project unchanged. Keep the MVP focused on Lost/Found reports, browsing, search, match suggestions, and resolution.
+Keep all project work in the CampusConnect directory. Focus the MVP on Lost/Found reports, browsing, search, match suggestions, overview, local My Reports, and resolution.
 
 ## Consequences
 
-The new backend has an independent root and can be made into its own Git repository. Authentication, moderation, frontend, and public deployment remain future work.
+The project has one root and one Git repository. Authentication, moderation, image uploads, and public deployment remain future work.

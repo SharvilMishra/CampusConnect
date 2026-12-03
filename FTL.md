@@ -14,3 +14,7 @@ Status: planned; no automated tests have been added or run yet. The QA owner can
 | F8 | Resolve a resolved report again | Request succeeds idempotently |
 | F9 | Attempt to reopen a resolved report | HTTP 409 |
 | F10 | Restart with persisted reports | Search index rebuilds from MySQL |
+| F11 | Create a report, then open My Reports in the same browser | The report appears under All and its type/status filters |
+| F12 | Open My Reports in a fresh browser | It does not claim reports created on another browser as the current user's |
+| F13 | Open Overview with local Lost reports | Up to three recent reports show their top active possible match or an empty state |
+| F14 | Type quickly in report search | The final query's results and suggestions win over slower previous responses |

@@ -19,7 +19,9 @@
       <a class="brand" href="#home" data-view-link="home" aria-label="CampusConnect home"><span class="brand-mark">C</span><span>Campus<span class="brand-light">Connect</span><small>LOST &amp; FOUND</small></span></a>
       <nav class="main-nav" id="mainNav" aria-label="Main navigation">
         <a href="#home" data-view-link="home" class="nav-link active">Home</a>
+        <a href="#overview" data-view-link="overview" class="nav-link">Overview</a>
         <a href="#browse" data-view-link="browse" class="nav-link">Browse reports</a>
+        <a href="#my-reports" data-view-link="myreports" class="nav-link">My reports</a>
         <a href="#report" data-view-link="report" class="nav-link">Report an item</a>
       </nav>
       <button class="button button-primary header-cta" type="button" data-open-report="LOST">Report lost item <span aria-hidden="true">↗</span></button>
@@ -62,6 +64,15 @@
       <section class="closing-banner"><div><span class="banner-kicker">Be someone’s good news</span><h2>Found something?<br>Help it find its person.</h2></div><button class="button button-white" data-open-report="FOUND">Report found item <span aria-hidden="true">↗</span></button><span class="banner-flower" aria-hidden="true">✳</span></section>
     </section>
 
+    <section class="page-view hidden" data-page="overview" id="overviewPage">
+      <div class="page-heading"><div><div class="eyebrow">Your CampusConnect</div><h1>Overview</h1><p>A quick look at campus reports and the items saved on this browser.</p></div><button class="button button-primary" data-open-report="LOST">＋ Report an item</button></div>
+      <div class="dashboard-stats" id="dashboardStats"><article class="dashboard-stat"><span>Active Lost reports</span><strong class="skeleton skeleton-number"></strong></article><article class="dashboard-stat"><span>Active Found reports</span><strong class="skeleton skeleton-number"></strong></article><article class="dashboard-stat"><span>Resolved reports</span><strong class="skeleton skeleton-number"></strong></article></div>
+      <div class="dashboard-grid">
+        <section class="dashboard-panel activity-panel"><div class="dashboard-panel-heading"><div><div class="eyebrow">For reports you submitted here</div><h2>Recent possible-match activity</h2></div><span class="panel-spark">✳</span></div><div id="matchActivity"><div class="dashboard-empty">Loading possible matches…</div></div><button class="text-link" data-open="myreports">Manage my reports <span aria-hidden="true">→</span></button></section>
+        <section class="dashboard-panel manage-panel"><div class="eyebrow">Keep track of your items</div><h2>Your reports</h2><p>Reports created in this browser appear here. They are saved locally; there is no account system yet.</p><div id="dashboardMyReports"><div class="dashboard-empty">Loading your reports…</div></div><button class="button button-outline" data-open="myreports">View my reports <span aria-hidden="true">→</span></button></section>
+      </div>
+    </section>
+
     <section class="page-view hidden" data-page="browse" id="browsePage">
       <div class="page-heading"><div><div class="eyebrow">The campus lost &amp; found</div><h1>Browse reports</h1><p>Search the latest items reported around campus.</p></div><button class="button button-primary" data-open-report="LOST">＋ Report an item</button></div>
       <div class="browse-toolbar"><label class="search-input-wrap browse-search"><span class="search-icon" aria-hidden="true">⌕</span><input id="browseSearch" type="search" placeholder="Search items, places, keywords…" autocomplete="off" list="searchSuggestions"></label><label class="select-wrap"><span>Type</span><select id="typeFilter"><option value="">All reports</option><option value="LOST">Lost</option><option value="FOUND">Found</option></select></label><label class="select-wrap"><span>Category</span><select id="categoryFilter"><option value="">All categories</option></select></label></div>
@@ -82,6 +93,15 @@
         </div>
       </div>
     </section>
+
+    <section class="page-view hidden" data-page="myreports" id="myReportsPage">
+      <div class="page-heading"><div><div class="eyebrow">Saved on this browser</div><h1>My reports</h1><p>Only reports submitted from this browser are listed here. Sign-in is not part of this demo yet.</p></div><button class="button button-primary" data-open-report="LOST">＋ Report an item</button></div>
+      <div class="my-reports-toolbar"><label class="search-input-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="myReportsSearch" type="search" placeholder="Search my reports…" autocomplete="off"></label><span class="my-reports-count" id="myReportsCount">Loading reports…</span></div>
+      <div class="report-tabs" role="group" aria-label="Filter my reports"><button class="report-tab active" data-my-filter="ALL" aria-pressed="true">All</button><button class="report-tab" data-my-filter="LOST" aria-pressed="false">Lost</button><button class="report-tab" data-my-filter="FOUND" aria-pressed="false">Found</button><button class="report-tab" data-my-filter="ACTIVE" aria-pressed="false">Active</button><button class="report-tab" data-my-filter="RESOLVED" aria-pressed="false">Resolved</button></div>
+      <div class="report-grid browse-grid" id="myReportsList"><article class="skeleton-card"><i class="skeleton skeleton-line"></i><i class="skeleton skeleton-line short"></i><i class="skeleton skeleton-line"></i></article></div>
+    </section>
+
+    <section class="page-view hidden" data-page="matches" id="matchesPage"><button class="back-link" data-back-to-detail="true">← Back to Lost report</button><div class="page-heading"><div><div class="eyebrow">Ranked suggestions</div><h1>Possible matches</h1><p>Rule-based scores can help you compare reports, but each item should be verified in person.</p></div></div><div id="matchesForReport"></div><div class="matches-results" id="matchesContent"><div class="skeleton-card"><i class="skeleton skeleton-line"></i><i class="skeleton skeleton-line short"></i><i class="skeleton skeleton-line"></i></div></div></section>
 
     <section class="page-view hidden" data-page="detail" id="detailPage"><button class="back-link" data-open="browse">← Back to reports</button><div id="detailContent"><div class="skeleton-card"><i class="skeleton skeleton-line"></i><i class="skeleton skeleton-line short"></i><i class="skeleton skeleton-line"></i></div></div></section>
   </main>
