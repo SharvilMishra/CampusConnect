@@ -95,6 +95,10 @@ import { firebaseDataApi } from './firebase-data.js';
       $('#headerName').textContent = state.user.displayName;
       $('#headerAvatar').textContent = initials;
       $('#profileAvatar').textContent = initials;
+      $('#profileDisplayName').textContent = state.user.displayName;
+      $('#profileEmail').textContent = state.user.email || '';
+      $('#profileNameInput').value = state.user.displayName;
+      $('#profileEmailInput').value = state.user.email || '';
     }
   }
 
@@ -122,15 +126,17 @@ import { firebaseDataApi } from './firebase-data.js';
     showView('auth');
   }
 
-  async function finishSignIn(user) {
+  async function finishSignIn(user, { newAccount = false, displayName = '' } = {}) {
     state.firebaseUser = user;
-    let session;
-    try { session = await api('/auth/me'); }
-    catch (error) { error.firebaseSignedIn = true; throw error; }
-    state.user = session.authenticated ? session.user : null;
+    // Firebase Authentication is the sign-in authority. Establish the local
+    // session and navigate immediately; Firestore profile sync can fail or be
+    // slow while the database/rules are being configured.
+    state.user = {
+      id: user.uid,
+      email: user.email || '',
+      displayName: displayName || user.displayName || user.email?.split('@')[0] || 'CampusConnect user'
+    };
     updateAuthHeader();
-    await Promise.all([loadHome(), loadBrowse(), loadMyReports()]);
-    await loadDashboard();
     const next = state.pendingAction;
     state.pendingAction = null;
     if (next?.view === 'report') {
@@ -142,10 +148,27 @@ import { firebaseDataApi } from './firebase-data.js';
       showView('myreports');
     } else if (next?.view === 'profile') {
       showView('profile');
-      await loadProfile();
+      void loadProfile();
+    } else if (newAccount) {
+      showView('profile');
+      void loadProfile();
     } else {
       showView('overview');
     }
+    void api('/auth/me').then(async session => {
+      if (auth.currentUser?.uid !== user.uid || !session.authenticated) return;
+      state.user = displayName && session.user.displayName !== displayName
+        ? await api('/profile', { method: 'PATCH', body: JSON.stringify({ displayName }) })
+        : session.user;
+      updateAuthHeader();
+      if (!$('#profilePage').classList.contains('hidden')) void loadProfile();
+    }).catch(error => {
+      if (!$('#profilePage').classList.contains('hidden')) {
+        showAuthMessage($('#profileMessage'), `Signed in successfully. Profile storage is not ready yet: ${error.message}`);
+      }
+    });
+    // Do not keep the user on the auth screen while report lists load.
+    void Promise.all([loadHome(), loadBrowse(), loadMyReports()]).then(() => loadDashboard());
   }
 
   async function loadSession() {
@@ -518,8 +541,10 @@ import { firebaseDataApi } from './firebase-data.js';
     button.textContent = 'Creating account…';
     try {
       const credential = await firebaseAuth.createUserWithEmailAndPassword(auth, String(data.get('email')).trim(), password);
-      await firebaseAuth.updateProfile(credential.user, { displayName: String(data.get('displayName')).trim() });
-      await finishSignIn(credential.user);
+      const displayName = String(data.get('displayName')).trim();
+      try { await firebaseAuth.updateProfile(credential.user, { displayName }); }
+      catch { /* Continue to the app; profile storage can be retried from Profile. */ }
+      await finishSignIn(credential.user, { newAccount: true, displayName });
     } catch (error) {
       showAuthMessage($('#signupMessage'), authFlowError(error, true));
     } finally {
@@ -534,16 +559,19 @@ import { firebaseDataApi } from './firebase-data.js';
       const profile = await api('/profile');
       state.user = profile;
       if (state.firebaseUser && state.firebaseUser.displayName !== profile.displayName) {
-        await firebaseAuth.updateProfile(state.firebaseUser, { displayName: profile.displayName });
+        try { await firebaseAuth.updateProfile(state.firebaseUser, { displayName: profile.displayName }); }
+        catch { /* Firestore remains the profile source if Auth metadata cannot sync. */ }
       }
       updateAuthHeader();
       $('#profileDisplayName').textContent = profile.displayName;
       $('#profileEmail').textContent = profile.email;
       $('#profileNameInput').value = profile.displayName;
       $('#profileEmailInput').value = profile.email;
+      $('#profileCreatedAt').textContent = profile.createdAt ? formatDate(profile.createdAt.slice(0, 10)) : '—';
       const providers = state.firebaseUser?.providerData.map(provider => provider.providerId) || [];
-      $('#emailMethod').classList.toggle('hidden', !providers.includes('password'));
-      $('#googleMethod').classList.toggle('hidden', !providers.includes('google.com'));
+      const methods = [providers.includes('password') ? 'Email and password' : '', providers.includes('google.com') ? 'Google' : ''].filter(Boolean);
+      $('#emailMethod').textContent = methods.length ? methods.join(' · ') : 'Firebase sign-in';
+      $('#googleMethod').classList.add('hidden');
       $('#profileMessage').textContent = '';
       $('#profileMessage').className = 'form-message';
     } catch (error) {

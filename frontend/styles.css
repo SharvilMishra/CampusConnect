@@ -1676,6 +1676,9 @@ a {
   background: #f5f7f8;
   color: #68757c;
 }
+.profile-reports-link {
+  margin-top: 20px;
+}
 @media(max-width:680px) {
   .auth-layout,
   .profile-layout {
