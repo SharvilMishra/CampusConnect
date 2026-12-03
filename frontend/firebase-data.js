@@ -35,7 +35,15 @@ class PrefixTrie {
 }
 
 function fromDoc(snapshot) {
-  return { id: snapshot.id, ...snapshot.data() };
+  const data = snapshot.data();
+  return {
+    id: snapshot.id,
+    ...data,
+    reportType: String(data.reportType || data.type || '').trim().toUpperCase(),
+    // Older reports may predate the status field; the app has always treated
+    // newly submitted reports as active, so keep those records discoverable.
+    status: String(data.status || 'ACTIVE').trim().toUpperCase()
+  };
 }
 
 function normalize(value = '') { return String(value).toLocaleLowerCase().trim().replace(/\s+/g, ' '); }
