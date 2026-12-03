@@ -6,5 +6,6 @@
 - Backend uses Controller -> Service -> Repository; search uses a HashMap and Trie; match ranking uses a PriorityQueue.
 - Default report status is ACTIVE. Only ACTIVE -> RESOLVED is supported.
 - Optional seed mode creates 36 sample rows when the database is empty.
-- Current limitations: no frontend, auth, moderation, production migrations, or automated tests.
+- Frontend is a responsive HTML/CSS/JavaScript app in `frontend/`, integrated with the local API; design reference is in `frontend/reference/`.
+- Current limitations: no auth, moderation, production migrations, or automated tests.
 - API and setup details are maintained in `docs/`.

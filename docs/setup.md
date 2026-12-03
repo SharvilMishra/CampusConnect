@@ -8,14 +8,20 @@
 
 ## Start the database and API
 
-From the `CampusConnect` directory:
+From the `CampusConnect` directory, start the database and API:
 
 ```powershell
 docker compose up -d mysql
 mvn spring-boot:run
 ```
 
-The API listens on `http://localhost:8080`. Stop the database with `docker compose down`; the named volume keeps local data. To remove the local data volume, use `docker compose down -v`.
+In a second terminal, serve the frontend:
+
+```powershell
+python -m http.server 5500 --directory frontend
+```
+
+Open `http://localhost:5500`. The API listens on `http://localhost:8080`. Stop the database with `docker compose down`; the named volume keeps local data. To remove the local data volume, use `docker compose down -v`.
 
 ## Optional sample data
 

@@ -14,13 +14,16 @@ CampusConnect is a Java mini-project for campus Lost & Found reports. Students c
 1. Install JDK 17+, Maven 3.6.3+, and Docker Desktop.
 2. Start the database: `docker compose up -d mysql`.
 3. Start the API: `mvn spring-boot:run`.
-4. Open `http://localhost:8080/api/reports` or import the requests from `docs/api.md` into Postman.
+4. In a second terminal, serve the frontend: `python -m http.server 5500 --directory frontend`.
+5. Open `http://localhost:5500` or import the requests from `docs/api.md` into Postman.
 
 The local database defaults are for development only. Override them with `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` as described in [docs/configuration.md](docs/configuration.md). To load 36 sample reports into an empty database, set `SEED_DEMO_DATA=true` before starting the API.
 
+The frontend uses the supplied visual design reference in `frontend/reference/`, and calls `http://localhost:8080/api` by default. Change the `api-base` meta tag in `frontend/index.html` when the API runs elsewhere.
+
 ## Project status
 
-The initial backend foundation and report API are implemented. Frontend, authentication, authorization, production database migrations, and automated tests remain future team work. See [PHASES.md](PHASES.md).
+The report API and connected frontend are implemented. Authentication, authorization, production database migrations, and automated tests remain future team work. See [PHASES.md](PHASES.md).
 
 ## Documentation
 
