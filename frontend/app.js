@@ -1,7 +1,8 @@
 import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.js';
 
 (() => {
-  const API_BASE = (window.CAMPUSCONNECT_API_BASE || document.querySelector('meta[name="api-base"]')?.content || 'http://localhost:8080/api').replace(/\/$/, '');
+  const localApi = ['localhost', '127.0.0.1'].includes(window.location.hostname) ? 'http://localhost:8080/api' : '';
+  const API_BASE = (window.CAMPUSCONNECT_API_BASE || document.querySelector('meta[name="api-base"]')?.content || localApi).replace(/\/$/, '');
   const state = { activeReports: [], myReports: [], myFilter: 'ALL', currentDetailId: null, browseSeq: 0, detailSeq: 0, suggestionSeq: 0, matchSeq: 0, suggestionTimer: null, user: null, firebaseUser: null, googleEnabled: true, authMode: 'login', pendingAction: null };
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -11,13 +12,15 @@ import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.j
   }
 
   async function api(path, options = {}) {
+    if (!API_BASE) throw new Error('The CampusConnect API address is not configured. Set it in frontend/api-config.js after hosting the Spring backend.');
     const headers = { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers };
     if (state.firebaseUser) headers.Authorization = `Bearer ${await state.firebaseUser.getIdToken()}`;
-    const response = await fetch(`${API_BASE}${path}`, {
-      ...options,
-      credentials: 'omit',
-      headers
-    });
+    let response;
+    try {
+      response = await fetch(`${API_BASE}${path}`, { ...options, credentials: 'omit', headers });
+    } catch {
+      throw new Error(`Could not reach the CampusConnect API at ${API_BASE}. Check that the backend is running and its CORS settings allow this website.`);
+    }
     const body = response.status === 204 ? null : await response.json().catch(() => null);
     if (!response.ok) {
       const fieldText = body?.fieldErrors ? Object.entries(body.fieldErrors).map(([field, message]) => `${field}: ${message}`).join(' · ') : '';
@@ -107,7 +110,9 @@ import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.j
 
   async function finishSignIn(user) {
     state.firebaseUser = user;
-    const session = await api('/auth/me');
+    let session;
+    try { session = await api('/auth/me'); }
+    catch (error) { error.firebaseSignedIn = true; throw error; }
     state.user = session.authenticated ? session.user : null;
     updateAuthHeader();
     await Promise.all([loadHome(), loadBrowse(), loadMyReports()]);
@@ -150,12 +155,20 @@ import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.j
 
   async function startGoogleSignIn() {
     try { await finishSignIn((await firebaseAuth.signInWithPopup(auth, googleProvider)).user); }
-    catch (error) { showAuthMessage($('#loginMessage'), firebaseError(error)); }
+    catch (error) { showAuthMessage($('#loginMessage'), authFlowError(error)); }
   }
 
   function firebaseError(error) {
     const messages = { 'auth/invalid-credential': 'The email or password is incorrect.', 'auth/email-already-in-use': 'An account already uses this email.', 'auth/weak-password': 'Choose a stronger password.', 'auth/invalid-email': 'Enter a valid email address.', 'auth/popup-closed-by-user': 'Google sign-in was closed before it finished.', 'auth/operation-not-allowed': 'This sign-in method is not enabled in Firebase yet.', 'auth/unauthorized-domain': 'Add this website domain to Firebase Authentication’s authorized domains.' };
-    return messages[error.code] || 'Sign-in could not be completed. Please try again.';
+    if (messages[error.code]) return messages[error.code];
+    return error.message || 'Sign-in could not be completed. Please try again.';
+  }
+
+  function authFlowError(error, isSignup = false) {
+    if (error.firebaseSignedIn) {
+      return `${isSignup ? 'Your Firebase account was created' : 'Firebase sign-in succeeded'}, but CampusConnect could not connect your profile: ${error.message} You can sign in again after the API connection is fixed.`;
+    }
+    return firebaseError(error);
   }
 
   function requireSignIn(action) {
@@ -455,7 +468,7 @@ import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.j
     try {
       await finishSignIn((await firebaseAuth.signInWithEmailAndPassword(auth, String(data.get('email')).trim(), String(data.get('password')))).user);
     } catch (error) {
-      showAuthMessage($('#loginMessage'), firebaseError(error));
+      showAuthMessage($('#loginMessage'), authFlowError(error));
     } finally {
       button.disabled = false;
       button.innerHTML = 'Sign in <span aria-hidden="true">→</span>';
@@ -484,7 +497,7 @@ import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.j
       await firebaseAuth.updateProfile(credential.user, { displayName: String(data.get('displayName')).trim() });
       await finishSignIn(credential.user);
     } catch (error) {
-      showAuthMessage($('#signupMessage'), firebaseError(error));
+      showAuthMessage($('#signupMessage'), authFlowError(error, true));
     } finally {
       button.disabled = false;
       button.innerHTML = 'Create account <span aria-hidden="true">→</span>';

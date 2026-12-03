@@ -1,6 +1,6 @@
 # CampusConnect
 
-CampusConnect is a Java mini-project for campus Lost & Found reports. Students can create Lost or Found reports, browse and filter active listings, get item-name suggestions, see ranked possible matches, track reports saved from the same browser, and resolve a report.
+CampusConnect is a Java mini-project for campus Lost & Found reports. Students can create Lost or Found reports, browse and filter active listings, get item-name suggestions, see ranked possible matches, manage their profiles and owned reports, and resolve their own reports.
 
 ## Stack
 
@@ -19,7 +19,7 @@ CampusConnect is a Java mini-project for campus Lost & Found reports. Students c
 
 The local database defaults are for development only. Override them with `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` as described in [docs/configuration.md](docs/configuration.md). To load 36 sample reports into an empty database, set `SEED_DEMO_DATA=true` before starting the API.
 
-The frontend uses the supplied visual design reference and screen prototypes in `frontend/reference/`, and calls `http://localhost:8080/api` by default. Change the `api-base` meta tag in `frontend/index.html` when the API runs elsewhere. Sign-in and sign-up use Firebase Authentication (email/password and Google); Spring verifies Firebase ID tokens and stores the account profile and report ownership in MySQL. See [docs/configuration.md](docs/configuration.md) for Firebase setup.
+The frontend uses the supplied visual design reference and screen prototypes in `frontend/reference/`. Locally it calls `http://localhost:8080/api`; after hosting the API, set its public `/api` URL in `frontend/api-config.js`. Sign-in and sign-up use Firebase Authentication (email/password and Google); Spring verifies Firebase ID tokens and stores the account profile and report ownership in MySQL. See [docs/configuration.md](docs/configuration.md) for Firebase and CORS setup.
 
 The CampusConnect brand mark at `frontend/assets/campusconnect-mark.png` is used for the site header, loading screen, sign-in page, footer, favicon, and app icon.
 
