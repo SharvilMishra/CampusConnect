@@ -752,7 +752,7 @@ import { firebaseDataApi } from './firebase-data.js';
   $('#footerYear').textContent = new Date().getFullYear();
   $('#itemDate').max = localDateValue();
   $('#itemDate').value = localDateValue();
-  Promise.all([loadHome(), loadBrowse(), loadSession()])
-    .then(() => Promise.all([loadMyReports(), loadDashboard()]))
+  loadSession()
+    .then(() => Promise.all([loadHome(), loadBrowse(), loadMyReports(), loadDashboard()]))
     .finally(() => setTimeout(() => $('#startup').classList.add('done'), 220));
 })();
