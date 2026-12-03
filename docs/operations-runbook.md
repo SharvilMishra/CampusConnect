@@ -1,15 +1,16 @@
 # Operations Runbook
 
-## Local startup
+## Local preview
 
-Start MySQL with `docker compose up -d mysql`, then launch the API with `mvn spring-boot:run`. The API uses port 8080 by default.
+From the repository root, run `python -m http.server 5500 --directory frontend` and open `http://localhost:5500`.
 
-## Checks
+## Firebase setup checks
 
-- `GET /api/reports` should return HTTP 200 when the API and database are available.
-- Database startup or authentication errors usually point to a stopped container or mismatched `DB_*` variables.
-- Search is held in memory and is rebuilt from MySQL on each application startup.
+- Confirm Authentication has Email/Password and Google enabled and the current host authorized.
+- Confirm Cloud Firestore is initialized in the project configured by `frontend/firebase-auth.js`.
+- Confirm `firestore.rules` is published. Permission errors generally mean rules are missing or were published to a different Firebase project.
+- Check Firestore Usage in Firebase Console if report reads/writes or photos stop working; Spark quotas are finite.
 
-## Recovery
+## Vercel
 
-Restart the application after correcting its DB configuration. Local database rows persist in the Compose volume. Do not remove the volume unless you intend to erase local project data.
+Set the project root to `frontend` and framework to **Other**. No build command or backend variables are needed. Pushes to `main` trigger Vercel deployment when Git integration is enabled.

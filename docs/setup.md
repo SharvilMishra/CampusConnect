@@ -1,32 +1,26 @@
-# Local Setup
+# Setup
 
-## Requirements
+CampusConnect is a static frontend backed by Firebase Authentication and Cloud Firestore. No Java runtime, Maven, MySQL, or API service is required.
 
-- JDK 17 or newer
-- Maven 3.6.3 or newer
-- Docker Desktop (or a local MySQL 8.4 server)
+## Firebase project
 
-## Start the database and API
+1. Open the Firebase project configured in `frontend/firebase-auth.js`.
+2. Enable Email/Password and Google under **Authentication → Sign-in method**; add `localhost` and the deployed Vercel hostname under **Authentication → Settings → Authorized domains**.
+3. Create the default Cloud Firestore database in Native mode.
+4. Publish `firestore.rules` from the Firebase Console Rules tab before using the app. Alternatively, install the Firebase CLI, run `firebase use --add` once to select your project, then run `firebase deploy --only firestore:rules` from the repository root.
 
-From the `CampusConnect` directory, start the database and API:
+Firestore provides a limited no-cost quota on the Spark plan. Photo uploads do not use Firebase Storage: the browser compresses one optional photo per report and stores it in a separate Firestore document. See the Firebase free-tier and document size limits in [README.md](../README.md).
 
-```powershell
-docker compose up -d mysql
-mvn spring-boot:run
-```
+## Run locally
 
-In a second terminal, serve the frontend:
+From the repository root, start a static web server:
 
 ```powershell
 python -m http.server 5500 --directory frontend
 ```
 
-Open `http://localhost:5500`. The API listens on `http://localhost:8080`. Stop the database with `docker compose down`; the named volume keeps local data. To remove the local data volume, use `docker compose down -v`.
+Open `http://localhost:5500`. You can also use VS Code Live Server. Opening `index.html` directly as a file may prevent Firebase modules from loading.
 
-## Optional sample data
+## Deploy to Vercel
 
-Set `SEED_DEMO_DATA=true` in the environment before starting Spring Boot. The application inserts 36 sample reports only if the database is empty. Remove the variable or set it to `false` to disable seeding.
-
-## First request
-
-Use `GET http://localhost:8080/api/reports`. It returns an empty JSON array until reports are created or sample data is seeded. See [API examples](api.md).
+Import the repository, set the root directory to `frontend`, choose the **Other** framework preset, and leave the build command blank. Deploy after Firestore rules are published and Vercel's domain is authorized in Firebase Authentication.

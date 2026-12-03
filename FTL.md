@@ -1,20 +1,18 @@
 # Functional Test List
 
-Status: planned; no automated tests have been added or run yet. The QA owner can use these acceptance checks when the team begins verification.
+Status: planned; these checks have not been run against the Firebase project.
 
 | ID | Check | Expected result |
 |---|---|---|
-| F1 | Create valid Lost and Found reports | HTTP 201, UUID and ACTIVE status returned; rows persist |
-| F2 | Omit a required field or send a future date | HTTP 400 with a clear field error |
-| F3 | Browse, text search, category and type filters | Only matching active reports are returned by default |
-| F4 | Request suggestions for an item-name prefix | Case-insensitive prefix suggestions are returned |
-| F5 | Request matches for a Lost report | Active Found reports are returned in descending score order, capped at 100 |
-| F6 | Request matches for a Found or missing report | HTTP 400 or HTTP 404 respectively |
-| F7 | Resolve an active report | Status is RESOLVED; it is absent from default browse and matching |
-| F8 | Resolve a resolved report again | Request succeeds idempotently |
-| F9 | Attempt to reopen a resolved report | HTTP 409 |
-| F10 | Restart with persisted reports | Search index rebuilds from MySQL |
-| F11 | Create a report, then open My Reports in the same browser | The report appears under All and its type/status filters |
-| F12 | Open My Reports in a fresh browser | It does not claim reports created on another browser as the current user's |
-| F13 | Open Overview with local Lost reports | Up to three recent reports show their top active possible match or an empty state |
-| F14 | Type quickly in report search | The final query's results and suggestions win over slower previous responses |
+| F1 | Create Lost and Found reports while signed in | Documents appear in Firestore with ACTIVE status and owner UID |
+| F2 | Submit missing/invalid fields or a future item date | Form shows a clear validation error and does not write a report |
+| F3 | Browse and filter reports | Only active reports matching text, category, and type appear by default |
+| F4 | Type a report name prefix | Trie suggestions show matching active item names |
+| F5 | Request matches for a Lost report | Active Found reports sort by weighted match score |
+| F6 | Resolve own active report | Firestore status becomes RESOLVED and it leaves default browse/matches |
+| F7 | Try to resolve another user's report | Firestore Rules reject the write |
+| F8 | Read another user's private contact document | Firestore Rules reject the read |
+| F9 | Save and display a photo | Browser converts to JPEG under 500 KB; it appears only on detail view |
+| F10 | Upload an unsupported/oversized image | Browser gives an error and does not write an image document |
+| F11 | Update profile display name | Firebase Auth and `users/{uid}` both reflect the new name |
+| F12 | Browse without signing in | Public report fields load, but no private contact data is returned |

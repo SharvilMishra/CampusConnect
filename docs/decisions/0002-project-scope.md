@@ -13,4 +13,4 @@ Keep all project work in the CampusConnect directory. Focus the MVP on Lost/Foun
 
 ## Consequences
 
-The project has one root and one Git repository. Moderation, image uploads, production deployment, and privacy controls for report contact details remain future work.
+The project has one root and one Git repository. Moderation and production-scale operations remain future work. Optional photos use compressed Firestore documents to avoid Firebase Storage billing requirements.

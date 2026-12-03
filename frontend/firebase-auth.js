@@ -14,7 +14,6 @@ const firebaseConfig = {
   apiKey: "AIzaSyDeABLGbOrm4MqGviOYADmYpg_bRv01Jxc",
   authDomain: "campus-connect-9dad2.firebaseapp.com",
   projectId: "campus-connect-9dad2",
-  storageBucket: "campus-connect-9dad2.firebasestorage.app",
   messagingSenderId: "1041319641340",
   appId: "1:1041319641340:web:191a683b74bec2a2401779"
 };

@@ -1,3 +1,5 @@
 # Deployment
 
-This version is configured for local development. Firebase token authentication and owner-only report resolution are implemented, but contact-data privacy, production CORS origins, managed secrets, database migrations, and operational monitoring still need deployment-specific setup. Do not expose it to the public internet with real reports until those items are reviewed. For local build/run instructions, see [setup.md](setup.md).
+The frontend is a static site and deploys to Vercel from the repository's `frontend/` directory. Choose **Other**, use a blank build command, and serve the directory as-is.
+
+Before sharing the site, enable the Firebase Authentication providers, authorize the exact Vercel domain, create Firestore, and publish `firestore.rules`. Firebase Spark includes a limited no-cost Firestore quota; monitor reads, writes, storage, and egress. Do not enable Cloud Storage for Firebase for this no-budget deployment.

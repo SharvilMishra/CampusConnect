@@ -15,11 +15,11 @@ Category equality adds 30 points. Item-name token Jaccard overlap adds up to 30,
 
 ## Overview and My Reports
 
-- Overview shows active Lost, active Found, and resolved counts from the API.
-- Overview checks the top possible match for up to three recent active Lost reports submitted from this browser.
-- My Reports stores only report UUIDs created in this browser's local storage, fetches their current status from the API, and filters by type, status, or text.
-- Clearing browser storage or using another device loses this local list. It does not establish secure report ownership; account and authorization support remain out of scope.
+- Overview shows active Lost, active Found, and resolved counts from Firestore reports.
+- Overview checks the top possible match for up to three recent active Lost reports owned by the signed-in user.
+- My Reports loads the signed-in user's reports from Firestore and filters by type, status, or text.
+- Firestore rules enforce report ownership and protect contact details. Optional photos are compressed in the browser and stored as separate Firestore documents.
 
 ## Validation and errors
 
-Required text fields reject blanks and enforce database-sized limits. Item dates cannot be in the future. Invalid input returns HTTP 400 with field errors; an unknown UUID returns 404; an invalid status transition returns 409. See [API contract](docs/api.md).
+Required text fields reject blanks and enforce size limits. Item dates cannot be in the future. Data operations run through the Firebase Web SDK; Firestore rules enforce ownership and allowed changes. See [Firestore data contract](docs/api.md).

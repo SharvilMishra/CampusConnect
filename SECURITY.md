@@ -1,7 +1,7 @@
 # Security
 
-CampusConnect uses Firebase Authentication for email/password and Google sign-in. The Spring API verifies Firebase ID-token signature, issuer, audience, expiry, and subject before allowing report creation, profile access, personal report access, or status changes. Public browsing and matching remain available without signing in. Only a report's owner can resolve it. Account profiles and report ownership are stored in MySQL; passwords remain with Firebase Authentication.
+CampusConnect uses Firebase Authentication and Cloud Firestore directly from the browser. The rules in `firestore.rules` make reports readable for browsing, restrict report creation/resolution to authenticated owners, keep contact details owner-only, and restrict profile writes to each user's own document.
 
-For local work, use only the sample database credentials in `compose.yaml`. Before any public deployment, protect contact data, replace local credentials with managed secrets, restrict CORS to the real frontend origin, and review input, rate limits, logging, and database migrations. Enable Email/Password and Google providers in Firebase Console and add the deployed frontend domain to Authentication's authorized domains. Set `FIREBASE_PROJECT_ID` to the matching Firebase project ID for the API.
+Publish these rules to the same Firebase project configured in `frontend/firebase-auth.js` before sharing the site. Never switch Firestore to test mode or allow unrestricted reads/writes. The optional report image is publicly readable with the public report; do not upload sensitive photos or documents. It is compressed and stored in a Firestore subcollection, not Firebase Storage.
 
-Report suspected security problems privately to the project maintainers rather than posting personal data or exploit details publicly.
+Firebase web config is public client configuration. It is not a secret; Firestore Rules provide authorization. Keep personal contact details out of public report documents.

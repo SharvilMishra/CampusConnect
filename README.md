@@ -1,35 +1,43 @@
 # CampusConnect
 
-CampusConnect is a Java mini-project for campus Lost & Found reports. Students can create Lost or Found reports, browse and filter active listings, get item-name suggestions, see ranked possible matches, manage their profiles and owned reports, and resolve their own reports.
+CampusConnect is a no-build, vanilla JavaScript Lost & Found app for campus communities. It uses Firebase Authentication for email/password and Google sign-in, and Cloud Firestore for reports and profiles. The app is a static site, so it can be hosted on Vercel without a Spring server or MySQL instance.
 
-## Stack
+## Features
 
-- Java 17, Spring Boot 3.5.16, Maven
-- Spring Web, Bean Validation, Spring Data JPA
-- MySQL 8.4
-- HashMap report index, Trie prefix suggestions, PriorityQueue top-match selection
+- Report lost and found items, browse/filter reports, and view details.
+- Trie-based live suggestions, Map-backed report lookup, and rule-based match ranking.
+- Sign-in, editable profiles, private owner-only contact details, and owner-only report resolution.
+- Optional compressed item photo stored in a Firestore image document; Firebase Storage is not used.
+
+## Firebase setup
+
+1. In the Firebase project used by `frontend/firebase-auth.js`, enable Email/Password and Google in **Authentication → Sign-in method**.
+2. Add your Vercel domain under **Authentication → Settings → Authorized domains**.
+3. Create a **Cloud Firestore** database in Native mode. The Spark plan includes a no-cost Firestore quota; monitor usage in Firebase Console.
+4. Publish this repository's `firestore.rules` file. Use the Firebase Console Rules tab, or install the Firebase CLI and run `firebase deploy --only firestore:rules` from the repository root.
+5. Do not enable Firebase Storage for this project. Optional photos are resized to at most 1200px, converted to JPEG, and limited to about 500 KB before being written as a separate Firestore document. Firestore documents have a 1 MiB maximum, and the no-cost Firestore quota is finite.
+
+Cloud Firestore currently includes a free quota of 1 GiB stored data, 50,000 document reads/day, 20,000 writes/day, and 20,000 deletes/day. [Firestore pricing and free quota](https://firebase.google.com/docs/firestore/pricing) · [Firestore document limits](https://firebase.google.com/docs/firestore/quotas). Cloud Storage for Firebase requires the Blaze pay-as-you-go plan, so this app avoids it. [Cloud Storage plan requirements](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024)
+
+## Deploy the frontend to Vercel
+
+Import this GitHub repository, set **Root Directory** to `frontend`, choose **Other**, and leave the build command blank. The `index.html` and assets are served directly. You do not need API or database URLs in Vercel environment variables.
 
 ## Run locally
 
-1. Install JDK 17+, Maven 3.6.3+, and Docker Desktop.
-2. Start the database: `docker compose up -d mysql`.
-3. Start the API: `mvn spring-boot:run`.
-4. In a second terminal, serve the frontend: `python -m http.server 5500 --directory frontend`.
-5. Open `http://localhost:5500` or import the requests from `docs/api.md` into Postman.
+From the repository root, serve the static frontend:
 
-The local database defaults are for development only. Override them with `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` as described in [docs/configuration.md](docs/configuration.md). To load 36 sample reports into an empty database, set `SEED_DEMO_DATA=true` before starting the API.
+```powershell
+python -m http.server 5500 --directory frontend
+```
 
-The frontend uses the supplied visual design reference and screen prototypes in `frontend/reference/`. Locally it calls `http://localhost:8080/api`; after hosting the API, set its public `/api` URL in `frontend/api-config.js`. Sign-in and sign-up use Firebase Authentication (email/password and Google); Spring verifies Firebase ID tokens and stores the account profile and report ownership in MySQL. See [docs/configuration.md](docs/configuration.md) for Firebase and CORS setup.
+Open `http://localhost:5500`. Firebase requires the local host to be authorized in Authentication settings.
 
-The CampusConnect brand mark at `frontend/assets/campusconnect-mark.png` is used for the site header, loading screen, sign-in page, footer, favicon, and app icon.
+## Firestore collections
 
-## Project status
+- `users/{uid}`: private profile fields readable/writable only by that user.
+- `reports/{reportId}`: public report fields and owner UID; reports can only be created by signed-in users and only their owner can resolve them.
+- `reports/{reportId}/private/contact`: optional contact details, readable only by the owner.
+- `reports/{reportId}/images/photo`: optional compressed photo. Publicly readable with its report, owner-written, and loaded only on the details page.
 
-The report API, Firebase-backed authentication, profile management, report ownership, and connected frontend are implemented. Production database migrations and automated tests remain future team work. See [PHASES.md](PHASES.md).
-
-## Documentation
-
-- [API contract](docs/api.md) · [setup](docs/setup.md) · [data model](docs/data-model.md)
-- [Architecture](docs/architecture.md) · [decisions](docs/decisions/0001-spring-boot-monolith.md)
-- [Requirements](PRD.md) · [functional specification](FSD.md) · [functional test list](FTL.md)
-- [Contributing](CONTRIBUTING.md) · [Troubleshooting](docs/troubleshooting.md)
+The app uses the Firebase project configuration in `frontend/firebase-auth.js`. Keep Firestore rules published before sharing the Vercel site; frontend checks alone do not protect data.

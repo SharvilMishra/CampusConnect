@@ -1,6 +1,6 @@
 # Decision 0001: Spring Boot Layered Monolith
 
-- Status: accepted
+- Status: superseded by Firebase-only static architecture
 - Date: 2026-12-02
 
 ## Context
@@ -13,4 +13,4 @@ Use one Spring Boot application with Controller -> Service -> Repository layerin
 
 ## Consequences
 
-The setup stays straightforward for local demos and module integration. The in-memory search index is single-instance only; production scaling and migrations need later decisions.
+This was the original architecture. The project later moved to Firebase Authentication and Cloud Firestore to avoid requiring paid Java/MySQL hosting; see [current architecture](../architecture.md).

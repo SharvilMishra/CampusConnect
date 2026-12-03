@@ -1,22 +1,14 @@
 # Architecture
 
 ```text
-Browser / Postman
-       |
-       v
-ReportController (/api/reports)
-       |------------------------------|
-       v                              v
-ReportService                   MatchingService
-       |                              |
-       +---- ReportSearchService      | (PriorityQueue top-K)
-                    |                 |
-             HashMap + Trie           |
-                    |                 |
-                    +---- ReportRepository
-                                  |
-                                  v
-                                MySQL
+Static Vercel site (HTML/CSS/vanilla JavaScript)
+        |                         |
+        v                         v
+Firebase Authentication      Cloud Firestore
+                                ├─ profiles
+                                ├─ public report fields
+                                ├─ owner-private contact details
+                                └─ compressed optional photos
 ```
 
-See [docs/architecture.md](docs/architecture.md) for package responsibilities and index lifecycle. API shapes are in [docs/api.md](docs/api.md).
+The browser's `Map`, Trie, and matching functions handle current-session lookup, prefix suggestions, and score ranking. Firestore Rules enforce authentication and ownership. See [detailed architecture](docs/architecture.md), [Firestore data model](docs/data-model.md), and [security rules](firestore.rules).

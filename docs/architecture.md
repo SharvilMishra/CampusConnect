@@ -1,21 +1,17 @@
-# System Architecture
+# Architecture
 
-## Request and data flow
+CampusConnect is a static, browser-only application. `frontend/app.js` contains the page flows and rendering; `frontend/firebase-auth.js` initializes Firebase Authentication; `frontend/firebase-data.js` maps the app's data operations onto Cloud Firestore.
 
-Spring MVC routes HTTP requests to `ReportController`. `ReportService` validates application rules, saves through `ReportRepository`, and updates `ReportSearchIndex`. `MatchingService` reads the lost and active found reports from the repository, calculates an explainable score, and uses a bounded PriorityQueue to retain the top matches. Responses use DTOs. `GlobalExceptionHandler` converts validation and domain exceptions into a consistent API error shape.
+```text
+Browser (HTML/CSS/vanilla JS)
+   ├── Firebase Authentication (email/password, Google)
+   └── Cloud Firestore
+        ├── users/{uid}                       owner-private profile
+        └── reports/{reportId}                 public report fields
+             ├── private/contact               owner-only contact
+             └── images/photo                  optional compressed photo
+```
 
-## Packages
+Vercel serves `frontend/` as static files. Firestore Rules in the repository enforce profile/report ownership and protect optional contact details. Search uses a `Map` and prefix `Trie` in the browser; matching applies the weighted scoring rules and sorts the results. Photos are not stored in Firebase Storage: one optional compressed JPEG is stored in a Firestore subcollection and fetched only on the detail page.
 
-- `report`: JPA entity, enums, repository, service, REST controller, request/response DTOs.
-- `search`: HashMap ID index, Trie for item-name prefixes, browse search, startup index rebuild.
-- `matching`: token overlap scoring and top-K ranking.
-- `common`: shared API error payload and exception mapping.
-- `config`: local CORS and optional demo-data seeding.
-
-## Index lifecycle and trade-off
-
-At startup, every persisted report is loaded into the in-memory HashMap and Trie. Creating a report adds it to both. Status changes mutate the indexed report, and search/matches filter to ACTIVE. This is suitable for a single demo instance; a multi-instance deployment needs shared search or index invalidation. The current browse search scans the indexed reports and is intended for small class-project datasets.
-
-## Frontend overview and report ownership
-
-The dashboard counts reports through the existing API and asks for matches for up to three active Lost reports submitted in the current browser. My Reports stores those report UUIDs in local storage and fetches their current records from the API. No owner identity is stored by the backend, so the local list is a single-browser convenience and must not be treated as access control.
+This setup avoids a separate API host, Java runtime, MySQL instance, and image-storage bucket. Firebase free quota is limited; see [README.md](../README.md) for current limits and setup.

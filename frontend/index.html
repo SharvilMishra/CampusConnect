@@ -4,7 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#022448">
-  <meta name="api-base" content="">
   <link rel="icon" type="image/png" href="assets/campusconnect-mark.png">
   <link rel="apple-touch-icon" href="assets/campusconnect-mark.png">
   <link rel="manifest" href="site.webmanifest">
@@ -13,7 +12,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Spline+Sans+Mono:wght@400;500&family=Tinos:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script src="api-config.js"></script>
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -111,6 +109,8 @@
             <label class="field"><span>Description <b>*</b></span><textarea id="itemDescription" name="description" required maxlength="1500" rows="3" placeholder="Colour, brand, or any details that make it unique"></textarea><small class="field-error" data-error="description"></small></label>
             <div class="form-row"><label class="field"><span>Where? <b>*</b></span><input id="itemLocation" name="location" required maxlength="120" placeholder="e.g. Central Library"><small class="field-error" data-error="location"></small></label><label class="field"><span>When? <b>*</b></span><input id="itemDate" name="itemDate" type="date" required><small class="field-error" data-error="itemDate"></small></label></div>
             <label class="field"><span>Contact (optional)</span><input id="itemContact" name="contact" maxlength="160" placeholder="Email or another way to reach you"><small class="field-hint">Use sample contact details in this demo.</small></label>
+            <label class="field"><span>Item photo (optional)</span><input id="itemImage" name="itemImage" type="file" accept="image/jpeg,image/png,image/webp"><small class="field-hint">JPG, PNG, or WebP. Photos are compressed and limited to 500 KB for free Firestore storage.</small></label>
+            <div class="image-preview hidden" id="imagePreview"><img id="imagePreviewImage" alt="Selected item preview"><button type="button" class="text-link" data-remove-image="true">Remove photo</button></div>
             <div class="form-message" id="formMessage" role="status" aria-live="polite"></div><button class="button button-primary submit-button" type="submit">Submit report <span aria-hidden="true">→</span></button><p class="form-terms">By submitting, you confirm these details are accurate to the best of your knowledge.</p>
           </form>
         </div>

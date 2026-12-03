@@ -3,15 +3,14 @@
 ## Local workflow
 
 1. Create a feature branch from the shared default branch.
-2. Keep each change focused on one module (report API, database, search, matching, UI, or docs).
-3. Follow the package boundaries in [docs/architecture.md](docs/architecture.md). Controllers handle HTTP; services own business rules; repositories handle persistence.
-4. Validate API changes against [docs/api.md](docs/api.md), and update the data model or setup docs when behavior changes.
-5. Build with `mvn -DskipTests package` after Maven and JDK 17 are installed. The QA owner should run the agreed checks before merge.
-6. Open a pull request with a summary, API or schema impact, and evidence of checks. The backend lead reviews integration and resolves conflicts before merging.
+2. Keep each change focused on one module (Firestore data, search, matching, UI, or docs).
+3. Follow the boundaries in [docs/architecture.md](docs/architecture.md). Firebase SDK operations live in `frontend/firebase-data.js`; access rules live in `firestore.rules`.
+4. Update [docs/api.md](docs/api.md), [docs/data-model.md](docs/data-model.md), or setup docs when Firestore behavior changes.
+5. Check JavaScript syntax and review Firestore rules when changing data access. Publish rules to a test Firebase project before release.
+6. Open a pull request with a summary, data/rules impact, and evidence of checks.
 
 ## Conventions
 
-- Java packages use `edu.campusconnect` and lowercase module names.
-- API paths begin with `/api`; request and response bodies use JSON.
-- Persist enums as strings and validate request DTOs at the HTTP boundary.
+- Keep JavaScript modules small and use the Firebase Web SDK modules already loaded by the app.
+- Use uppercase enum strings for `reportType` and `status` fields.
 - Never commit credentials, personal contact data, generated build output, or `.env` files.

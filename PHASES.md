@@ -1,12 +1,11 @@
-# Phases
+# Project Phases
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0. Requirements | Project brief and team roles | Complete |
-| 1. Backend foundation | Spring Boot structure, report model, REST contract, validation, MySQL config | Implemented; build not verified in this environment |
-| 2. DSA integration | HashMap/Trie search, scoring, PriorityQueue ranking, resolve flow | Implemented; QA verification pending |
-| 3. Frontend | Home, dashboard, report form, browse, My Reports, details, matches | Implemented; live API flows pending runtime verification |
-| 4. QA and integration | Unit/API checks, end-to-end flows, bug fixes | In progress; runtime verification pending |
-| 5. Synopsis and demo | College format synopsis, diagrams, demo rehearsal | Not started |
-
-Suggested team ownership should follow the role table in the project overview. The backend lead owns API shape, service integration, review, merge coordination, and final integration.
+| 0. Requirements | Campus Lost & Found scope and team roles | Complete |
+| 1. Static app | Vanilla JavaScript frontend and Vercel deployment shape | Complete |
+| 2. Firebase | Firebase Auth, Firestore profiles/reports, access rules | Implemented; Firebase rules must be published in the project |
+| 3. DSA integration | Map/Trie search and rule-based match ranking in browser | Implemented; runtime verification pending |
+| 4. Photos | Browser compression and Firestore image subcollection | Implemented; runtime verification pending |
+| 5. QA and integration | Run [FTL.md](FTL.md) against the intended Firebase project | Pending |
+| 6. Synopsis and demo | College synopsis, diagrams, demo rehearsal | Pending |

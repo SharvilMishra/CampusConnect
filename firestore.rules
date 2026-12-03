@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create, update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['email', 'displayName', 'createdAt'])
+        && request.resource.data.keys().hasAll(['email', 'displayName', 'createdAt'])
+        && request.resource.data.email is string
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 80;
+      allow delete: if false;
+    }
+
+    match /reports/{reportId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['reportType', 'itemName', 'category', 'description', 'location', 'itemDate', 'status', 'ownerUid', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['reportType', 'itemName', 'category', 'description', 'location', 'itemDate', 'status', 'ownerUid', 'createdAt', 'updatedAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'ACTIVE'
+        && request.resource.data.reportType in ['LOST', 'FOUND']
+        && request.resource.data.itemName is string
+        && request.resource.data.itemName.size() > 0
+        && request.resource.data.itemName.size() <= 120
+        && request.resource.data.category is string
+        && request.resource.data.category.size() <= 60
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 1500
+        && request.resource.data.location is string
+        && request.resource.data.location.size() <= 120;
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && resource.data.status == 'ACTIVE'
+        && request.resource.data.status == 'RESOLVED'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if false;
+
+      match /private/{privateId} {
+        allow read: if signedIn()
+          && get(/databases/$(database)/documents/reports/$(reportId)).data.ownerUid == request.auth.uid;
+        allow create, update: if signedIn()
+          && privateId == 'contact'
+          && getAfter(/databases/$(database)/documents/reports/$(reportId)).data.ownerUid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['contact'])
+          && request.resource.data.contact is string
+          && request.resource.data.contact.size() <= 160;
+        allow delete: if signedIn()
+          && get(/databases/$(database)/documents/reports/$(reportId)).data.ownerUid == request.auth.uid;
+      }
+
+      match /images/{imageId} {
+        allow read: if true;
+        allow create, update: if signedIn()
+          && imageId == 'photo'
+          && getAfter(/databases/$(database)/documents/reports/$(reportId)).data.ownerUid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['contentType', 'dataUrl'])
+          && request.resource.data.contentType == 'image/jpeg'
+          && request.resource.data.dataUrl is string
+          && request.resource.data.dataUrl.size() <= 700000;
+        allow delete: if signedIn()
+          && get(/databases/$(database)/documents/reports/$(reportId)).data.ownerUid == request.auth.uid;
+      }
+    }
+  }
+}

@@ -1,15 +1,14 @@
 # Configuration
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `DB_URL` | `jdbc:mysql://localhost:3306/campusconnect?...` | JDBC connection string |
-| `DB_USERNAME` | `campusconnect` | Local database user |
-| `DB_PASSWORD` | `campusconnect_dev` | Local-only database password |
-| `FIREBASE_PROJECT_ID` | `sih26032` | Firebase project ID used to validate Authentication ID tokens |
-| `CORS_ALLOWED_ORIGINS` | `http://localhost:*,http://127.0.0.1:*` | Comma-separated allowed frontend origins/patterns for the API |
-| `PORT` | `8080` | HTTP port |
-| `SEED_DEMO_DATA` | `false` | Insert 36 sample rows into an empty database |
+The Firebase web configuration lives in `frontend/firebase-auth.js`. Firebase web API keys identify the project and are expected in client apps; Firestore security rules are what protect its data.
 
-The frontend initializes Firebase from `frontend/firebase-auth.js`. In Firebase Console, enable **Email/Password** and **Google** under Authentication → Sign-in method, and add the frontend's localhost host (and deployed host later) under Authentication → Settings → Authorized domains. Serve the frontend on localhost over HTTP rather than opening the HTML directly as a file. The Spring API validates tokens against Google's Firebase Secure Token signing keys and requires the same project ID as the frontend. After hosting the API, set `window.CAMPUSCONNECT_API_BASE` in `frontend/api-config.js` to its public `/api` URL and set `CORS_ALLOWED_ORIGINS` to the exact frontend origin on the API host.
+Before deployment:
 
-The database defaults are for local development. Set deployment values in the environment or secret store; never commit production credentials. JPA uses `ddl-auto: update` for the student project setup. Replace it with versioned migrations before a shared or production deployment.
+- Match the Firebase project's `projectId` to the project where Firestore is enabled.
+- Enable Email/Password and Google providers in Firebase Authentication.
+- Add both localhost and the exact Vercel hostname to Authentication's authorized domains.
+- Publish `firestore.rules` to the same Firebase project.
+
+The app has no server environment variables. It uses Firebase Auth and Firestore directly from the browser. Optional images are converted to JPEG, resized to at most 1200px and compressed to 500 KB or less; they are stored as a separate Firestore document so browse queries do not download photos.
+
+Firestore has a 1 MiB per-document limit and a finite no-cost quota. The UI allows one optional image per report to keep within those limits. Watch Firestore usage in the Firebase Console and do not enable Firebase Storage for this no-budget setup.

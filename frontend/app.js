@@ -1,9 +1,9 @@
 import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.js';
+import { firebaseDataApi } from './firebase-data.js';
 
 (() => {
-  const localApi = ['localhost', '127.0.0.1'].includes(window.location.hostname) ? 'http://localhost:8080/api' : '';
-  const API_BASE = (window.CAMPUSCONNECT_API_BASE || document.querySelector('meta[name="api-base"]')?.content || localApi).replace(/\/$/, '');
-  const state = { activeReports: [], myReports: [], myFilter: 'ALL', currentDetailId: null, browseSeq: 0, detailSeq: 0, suggestionSeq: 0, matchSeq: 0, suggestionTimer: null, user: null, firebaseUser: null, googleEnabled: true, authMode: 'login', pendingAction: null };
+  const api = firebaseDataApi;
+  const state = { activeReports: [], myReports: [], myFilter: 'ALL', currentDetailId: null, browseSeq: 0, detailSeq: 0, suggestionSeq: 0, matchSeq: 0, suggestionTimer: null, user: null, firebaseUser: null, googleEnabled: true, authMode: 'login', pendingAction: null, imageFile: null, imagePreviewUrl: null };
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
@@ -11,29 +11,43 @@ import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.j
     return String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
   }
 
-  async function api(path, options = {}) {
-    if (!API_BASE) throw new Error('The CampusConnect API address is not configured. Set it in frontend/api-config.js after hosting the Spring backend.');
-    const headers = { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers };
-    if (state.firebaseUser) headers.Authorization = `Bearer ${await state.firebaseUser.getIdToken()}`;
-    let response;
-    try {
-      response = await fetch(`${API_BASE}${path}`, { ...options, credentials: 'omit', headers });
-    } catch {
-      throw new Error(`Could not reach the CampusConnect API at ${API_BASE}. Check that the backend is running and its CORS settings allow this website.`);
-    }
-    const body = response.status === 204 ? null : await response.json().catch(() => null);
-    if (!response.ok) {
-      const fieldText = body?.fieldErrors ? Object.entries(body.fieldErrors).map(([field, message]) => `${field}: ${message}`).join(' · ') : '';
-      const error = new Error(fieldText || body?.message || `Request failed (${response.status})`);
-      error.status = response.status;
-      throw error;
-    }
-    return body;
-  }
-
   function localDateValue(date = new Date()) {
     const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
     return local.toISOString().slice(0, 10);
+  }
+
+  function setImagePreview(file) {
+    if (state.imagePreviewUrl) URL.revokeObjectURL(state.imagePreviewUrl);
+    state.imageFile = file || null;
+    state.imagePreviewUrl = file ? URL.createObjectURL(file) : null;
+    $('#imagePreview').classList.toggle('hidden', !file);
+    $('#imagePreviewImage').src = state.imagePreviewUrl || '';
+  }
+
+  async function compressImage(file) {
+    if (!file) return null;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Choose a JPG, PNG, or WebP image.');
+    if (file.size > 10 * 1024 * 1024) throw new Error('Choose an image smaller than 10 MB.');
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    for (const quality of [0.76, 0.64, 0.52, 0.4]) {
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+      if (!blob) throw new Error('This image could not be prepared. Try another file.');
+      if (blob.size <= 500000) {
+        return await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('This image could not be read.'));
+          reader.readAsDataURL(blob);
+        });
+      }
+    }
+    throw new Error('This image is still too large after compression. Choose a smaller photo.');
   }
 
   function formatDate(value) {
@@ -166,7 +180,7 @@ import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.j
 
   function authFlowError(error, isSignup = false) {
     if (error.firebaseSignedIn) {
-      return `${isSignup ? 'Your Firebase account was created' : 'Firebase sign-in succeeded'}, but CampusConnect could not connect your profile: ${error.message} You can sign in again after the API connection is fixed.`;
+      return `${isSignup ? 'Your Firebase account was created' : 'Firebase sign-in succeeded'}, but CampusConnect could not load your profile data: ${error.message}`;
     }
     return firebaseError(error);
   }
@@ -206,7 +220,7 @@ import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.j
   }
 
   function apiErrorState(error) {
-    return `<div class="error-state"><span class="empty-icon">⌁</span><strong>Can’t reach the reports right now</strong><p>${escapeHtml(error.message)}. Start the Spring Boot API and refresh this page.</p><button class="button button-outline" data-retry="true">Try again</button></div>`;
+    return `<div class="error-state"><span class="empty-icon">⌁</span><strong>Can’t reach the reports right now</strong><p>${escapeHtml(error.message)} Check that Firestore is enabled and its rules are published.</p><button class="button button-outline" data-retry="true">Try again</button></div>`;
   }
 
   async function loadBrowse() {
@@ -320,6 +334,14 @@ import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.j
     try {
       const report = await api(`/reports/${encodeURIComponent(id)}`);
       if (requestSeq !== state.detailSeq) return;
+      const isOwner = Boolean(state.user && state.myReports.some(owned => owned.id === report.id));
+      const [photoDataUrl, privateContact] = await Promise.all([
+        api(`/reports/${encodeURIComponent(id)}/photo`),
+        isOwner ? api(`/reports/${encodeURIComponent(id)}/contact`) : null
+      ]);
+      report.photoDataUrl = photoDataUrl;
+      report.privateContact = privateContact;
+      if (requestSeq !== state.detailSeq) return;
       renderDetail(report);
     } catch (error) {
       if (requestSeq !== state.detailSeq) return;
@@ -336,9 +358,9 @@ import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.j
     $('#detailContent').innerHTML = `<div class="detail-layout"><article class="detail-card">
       <div class="card-topline"><span class="type-pill ${type}">${report.reportType}</span><span class="status-pill">${report.status}</span></div>
       <h1>${escapeHtml(report.itemName)}</h1><span class="category">${escapeHtml(report.category)}</span>
-      <p class="detail-description">${escapeHtml(report.description)}</p>
-      <div class="detail-info-grid"><div class="detail-info"><span>Last known location</span><strong>${escapeHtml(report.location)}</strong></div><div class="detail-info"><span>${type === 'lost' ? 'Date lost' : 'Date found'}</span><strong>${escapeHtml(formatDate(report.itemDate))}</strong></div><div class="detail-info"><span>Report status</span><strong>${escapeHtml(report.status)}</strong></div><div class="detail-info"><span>Reported on</span><strong>${escapeHtml(formatDate(report.createdAt?.slice(0, 10)))}</strong></div></div>
-      <p class="form-terms">For privacy, contact details are not shown publicly in this demo.</p>${actions}
+      ${report.photoDataUrl ? `<img class="detail-photo" src="${escapeHtml(report.photoDataUrl)}" alt="Photo of ${escapeHtml(report.itemName)}">` : ''}<p class="detail-description">${escapeHtml(report.description)}</p>
+      <div class="detail-info-grid"><div class="detail-info"><span>Last known location</span><strong>${escapeHtml(report.location)}</strong></div><div class="detail-info"><span>${type === 'lost' ? 'Date lost' : 'Date found'}</span><strong>${escapeHtml(formatDate(report.itemDate))}</strong></div><div class="detail-info"><span>Report status</span><strong>${escapeHtml(report.status)}</strong></div><div class="detail-info"><span>Reported on</span><strong>${escapeHtml(formatDate(report.createdAt?.slice(0, 10)))}</strong></div>${report.privateContact ? `<div class="detail-info"><span>Your private contact</span><strong>${escapeHtml(report.privateContact)}</strong></div>` : ''}</div>
+      <p class="form-terms">Contact details are only visible to the report owner.</p>${actions}
     </article></div>`;
   }
 
@@ -424,10 +446,12 @@ import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.j
       contact: String(data.get('contact') || '').trim() || null
     };
     try {
+      payload.imageDataUrl = await compressImage(state.imageFile);
       const created = await api('/reports', { method: 'POST', body: JSON.stringify(payload) });
       $('#formMessage').textContent = 'Report submitted. Opening your report…';
       $('#formMessage').classList.add('success');
       form.reset();
+      setImagePreview(null);
       $('#itemDate').value = localDateValue();
       $('#reportType').value = 'LOST';
       $$('[data-type-option]').forEach(option => option.classList.toggle('selected', option.dataset.typeOption === 'LOST'));
@@ -588,6 +612,7 @@ import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.j
     }
     const authButton = event.target.closest('[data-show-auth]');
     if (authButton) { showAuth(authButton.dataset.showAuth); return; }
+    if (event.target.closest('[data-remove-image]')) { $('#itemImage').value = ''; setImagePreview(null); return; }
     const openReport = event.target.closest('[data-open-report]');
     if (openReport) {
       const type = openReport.dataset.openReport;
@@ -637,6 +662,17 @@ import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.j
 
   $('#homeSearchForm').addEventListener('submit', event => { event.preventDefault(); goToBrowse($('#homeSearch').value.trim()); });
   $('#reportForm').addEventListener('submit', submitReport);
+  $('#itemImage').addEventListener('change', event => {
+    const file = event.currentTarget.files?.[0] || null;
+    if (file && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      event.currentTarget.value = '';
+      setImagePreview(null);
+      showAuthMessage($('#formMessage'), 'Choose a JPG, PNG, or WebP image.');
+      return;
+    }
+    setImagePreview(file);
+    $('#formMessage').textContent = '';
+  });
   $('#loginForm').addEventListener('submit', submitLogin);
   $('#signupForm').addEventListener('submit', submitSignup);
   $('#profileForm').addEventListener('submit', saveProfile);

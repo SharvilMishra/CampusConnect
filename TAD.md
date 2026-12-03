@@ -2,14 +2,14 @@
 
 ## Runtime
 
-One Spring Boot 3.5 application exposes REST endpoints on port 8080. Spring Data JPA persists reports to MySQL. An in-memory HashMap and Trie support report keyword filtering and item-name suggestions. The matching service scores active Found rows and uses a PriorityQueue to retain the top results.
+CampusConnect is a static HTML/CSS/vanilla JavaScript application hosted on Vercel. Firebase Authentication provides email/password and Google login; Cloud Firestore stores user profiles and reports. No separate web server or MySQL database is used.
 
-## Main request path
+## Main data flow
 
-`Browser / Postman -> ReportController -> ReportService or MatchingService -> ReportRepository -> MySQL`
+`Browser -> Firebase Auth -> Firestore SDK -> Firestore Rules -> Firestore`
 
-The report service updates the search index after creation. On startup, the index is rebuilt from stored rows. See [detailed architecture](docs/architecture.md), [API contract](docs/api.md), and [data model](docs/data-model.md).
+The browser renders pages, searches loaded reports with a Map and Trie, and scores possible matches. Firestore Rules require authentication for report creation, limit report resolution to its owner, and keep contact details private. Optional images are resized and compressed in the browser and stored separately in Firestore, not Firebase Storage.
 
-## Current limits
+## Limits
 
-The in-memory index is intended for one application instance; multiple instances can drift until an index synchronization strategy is added. Schema auto-update is for local development, not production migration management. No identity or access control is implemented.
+Firestore's free quota and 1 MiB document limit are finite. Image uploads are optional and capped at one compressed photo per report. Check Firebase usage before collecting real or high-volume data.
