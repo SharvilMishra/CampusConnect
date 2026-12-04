@@ -10,7 +10,7 @@ import {
   updateProfile
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: "AIzaSyDeABLGbOrm4MqGviOYADmYpg_bRv01Jxc",
   authDomain: "campus-connect-9dad2.firebaseapp.com",
   projectId: "campus-connect-9dad2",

@@ -1,6 +1,6 @@
-import { auth } from './firebase-auth.js';
+import { auth, firebaseConfig } from './firebase-auth.js';
 import {
-  collection, doc, getDoc, getDocs, getDocsFromServer, getFirestore, query,
+  collection, doc, getDoc, getDocsFromServer, getFirestore, query,
   setDoc, updateDoc, where, writeBatch
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
@@ -34,10 +34,9 @@ class PrefixTrie {
   }
 }
 
-function fromDoc(snapshot) {
-  const data = snapshot.data();
+function fromData(id, data) {
   return {
-    id: snapshot.id,
+    id,
     ...data,
     reportType: String(data.reportType || data.type || '').trim().toUpperCase(),
     // Older reports may predate the status field; the app has always treated
@@ -46,23 +45,66 @@ function fromDoc(snapshot) {
   };
 }
 
+function fromDoc(snapshot) { return fromData(snapshot.id, snapshot.data()); }
+
+function decodeFirestoreValue(value) {
+  if ('stringValue' in value) return value.stringValue;
+  if ('integerValue' in value) return Number(value.integerValue);
+  if ('doubleValue' in value) return value.doubleValue;
+  if ('booleanValue' in value) return value.booleanValue;
+  if ('timestampValue' in value) return value.timestampValue;
+  if ('nullValue' in value) return null;
+  if ('mapValue' in value) return decodeFirestoreFields(value.mapValue.fields || {});
+  if ('arrayValue' in value) return (value.arrayValue.values || []).map(decodeFirestoreValue);
+  return undefined;
+}
+
+function decodeFirestoreFields(fields) {
+  return Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, decodeFirestoreValue(value)]));
+}
+
+async function publicReportsFromRest() {
+  const endpoint = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/reports`;
+  const rows = [];
+  let pageToken = '';
+  do {
+    const url = new URL(endpoint);
+    url.searchParams.set('key', firebaseConfig.apiKey);
+    url.searchParams.set('pageSize', '1000');
+    if (pageToken) url.searchParams.set('pageToken', pageToken);
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Firestore report read failed (${response.status}).`);
+    const payload = await response.json();
+    for (const document of payload.documents || []) {
+      rows.push(fromData(document.name.split('/').pop(), decodeFirestoreFields(document.fields || {})));
+    }
+    pageToken = payload.nextPageToken || '';
+  } while (pageToken);
+  return rows;
+}
+
 function normalize(value = '') { return String(value).toLocaleLowerCase().trim().replace(/\s+/g, ' '); }
 
 async function allReports() {
   // Avoid orderBy here: Firestore omits older report documents that do not yet
   // have createdAt, which made them visible in My Reports but absent elsewhere.
   const [snapshot, ownedSnapshot] = await Promise.all([
-    getDocsFromServer(reports),
+    getDocsFromServer(reports).catch(() => null),
     auth.currentUser
       ? getDocsFromServer(query(reports, where('ownerUid', '==', auth.currentUser.uid)))
       : Promise.resolve(null)
   ]);
   reportIndex.clear();
-  snapshot.docs.forEach(row => reportIndex.set(row.id, fromDoc(row)));
+  snapshot?.docs.forEach(row => reportIndex.set(row.id, fromDoc(row)));
   // My Reports can read owner-scoped records even when a deployment's public
   // collection read is stale or returns an incomplete snapshot. Merge those
   // records by ID so the current user's reports still appear across the app.
   ownedSnapshot?.docs.forEach(row => reportIndex.set(row.id, fromDoc(row)));
+  // If a client SDK read unexpectedly returns an empty collection, use the
+  // public Firestore REST read so reports stay visible across user sessions.
+  if (!snapshot?.size) {
+    (await publicReportsFromRest()).forEach(row => reportIndex.set(row.id, row));
+  }
   return [...reportIndex.values()];
 }
 
