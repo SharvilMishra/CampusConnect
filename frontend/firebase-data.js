@@ -231,7 +231,18 @@ async function api(path, options = {}) {
     return profile;
   }
   if (pathname === '/reports' && method === 'POST') return createReport(payload);
-  if (pathname === '/reports' && method === 'GET') return searchRows(await allReports(), url.searchParams);
+  if (pathname === '/reports' && method === 'GET') {
+    const rows = await allReports();
+    const filtered = searchRows(rows, url.searchParams);
+    if (new URLSearchParams(location.search).has('diagnoseReports')) {
+      console.info('CampusConnect report query', JSON.stringify({
+        requestedStatus: url.searchParams.get('status'),
+        rows: rows.map(({ id, reportType, status, itemName }) => ({ id, reportType, status, itemName })),
+        filtered: filtered.length
+      }));
+    }
+    return filtered;
+  }
   if (pathname === '/reports/suggestions' && method === 'GET') {
     const prefix = url.searchParams.get('q') || '';
     if (prefix.trim().length < 2) return [];

@@ -1,5 +1,5 @@
 import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.js';
-import { firebaseDataApi } from './firebase-data.js?v=reports-shared-read-6';
+import { firebaseDataApi } from './firebase-data.js?v=reports-shared-read-7';
 
 (() => {
   const api = firebaseDataApi;
