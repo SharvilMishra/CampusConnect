@@ -83,7 +83,7 @@ async function publicReportsFromRest() {
   return rows;
 }
 
-function normalize(value = '') { return String(value).toLocaleLowerCase().trim().replace(/\s+/g, ' '); }
+function normalize(value = '') { return String(value ?? '').toLocaleLowerCase().trim().replace(/\s+/g, ' '); }
 
 async function allReports() {
   // Avoid orderBy here: Firestore omits older report documents that do not yet
@@ -99,14 +99,6 @@ async function allReports() {
       ? getDocsFromServer(query(reports, where('ownerUid', '==', auth.currentUser.uid))).catch(() => null)
       : Promise.resolve(null)
   ]);
-  if (new URLSearchParams(location.search).has('diagnoseReports')) {
-    console.info('CampusConnect report read', {
-      sdk: sdkSnapshot?.size ?? null,
-      publicRest: publicRows?.length ?? null,
-      owned: ownedSnapshot?.size ?? null,
-      sample: publicRows?.slice(0, 3).map(({ id, reportType, status }) => ({ id, reportType, status })) ?? null
-    });
-  }
   if (!sdkSnapshot && !publicRows && !ownedSnapshot) {
     throw new Error('Could not read reports from Firestore. Check the database connection and Firestore rules.');
   }
@@ -233,15 +225,7 @@ async function api(path, options = {}) {
   if (pathname === '/reports' && method === 'POST') return createReport(payload);
   if (pathname === '/reports' && method === 'GET') {
     const rows = await allReports();
-    const filtered = searchRows(rows, url.searchParams);
-    if (new URLSearchParams(location.search).has('diagnoseReports')) {
-      console.info('CampusConnect report query', JSON.stringify({
-        requestedStatus: url.searchParams.get('status'),
-        rows: rows.map(({ id, reportType, status, itemName }) => ({ id, reportType, status, itemName })),
-        filtered: filtered.length
-      }));
-    }
-    return filtered;
+    return searchRows(rows, url.searchParams);
   }
   if (pathname === '/reports/suggestions' && method === 'GET') {
     const prefix = url.searchParams.get('q') || '';
