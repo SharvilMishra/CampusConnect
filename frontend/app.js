@@ -1,5 +1,5 @@
 import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.js';
-import { firebaseDataApi } from './firebase-data.js?v=report-contact-1';
+import { firebaseDataApi } from './firebase-data.js?v=report-contact-2';
 
 (() => {
   const api = firebaseDataApi;
@@ -409,14 +409,19 @@ import { firebaseDataApi } from './firebase-data.js?v=report-contact-1';
       const report = await api(`/reports/${encodeURIComponent(id)}`);
       if (requestSeq !== state.detailSeq) return;
       const isOwner = Boolean(state.user && state.myReports.some(owned => owned.id === report.id));
+      let contactUnavailable = false;
       const [photoDataUrl, privateContact] = await Promise.all([
         api(`/reports/${encodeURIComponent(id)}/photo`),
         state.firebaseUser && (report.status === 'ACTIVE' || isOwner)
-          ? api(`/reports/${encodeURIComponent(id)}/contact`)
+          ? api(`/reports/${encodeURIComponent(id)}/contact`).catch(() => {
+            contactUnavailable = true;
+            return null;
+          })
           : null
       ]);
       report.photoDataUrl = photoDataUrl;
       report.privateContact = privateContact;
+      report.contactUnavailable = contactUnavailable;
       if (requestSeq !== state.detailSeq) return;
       renderDetail(report);
     } catch (error) {
@@ -430,6 +435,8 @@ import { firebaseDataApi } from './firebase-data.js?v=report-contact-1';
     const isOwner = Boolean(state.user && state.myReports.some(owned => owned.id === report.id));
     const contactMarkup = report.privateContact
       ? `<section class="reporter-contact"><div class="eyebrow">Contact the reporter</div><strong>${contactLink(report.privateContact)}</strong><p>Use this contact to arrange returning the item.</p></section>`
+      : report.contactUnavailable
+        ? '<section class="reporter-contact"><div class="eyebrow">Contact the reporter</div><p>Contact details are temporarily unavailable. The item report is still available.</p></section>'
       : isOwner && report.status === 'ACTIVE'
         ? `<form class="reporter-contact" id="detailContactForm"><label class="field"><span>Add a contact detail</span><input name="contact" required maxlength="160" placeholder="Email address or phone number"><small class="field-hint">Shared with signed-in users while this report is active.</small></label><div class="form-message" id="detailContactMessage" role="status" aria-live="polite"></div><button class="button button-outline" type="submit">Save contact detail</button></form>`
         : state.firebaseUser && report.status === 'ACTIVE'
