@@ -72,7 +72,7 @@ async function publicReportsFromRest() {
     url.searchParams.set('key', firebaseConfig.apiKey);
     url.searchParams.set('pageSize', '1000');
     if (pageToken) url.searchParams.set('pageToken', pageToken);
-    const response = await fetch(url);
+    const response = await fetch(url, { cache: 'no-store' });
     if (!response.ok) throw new Error(`Firestore report read failed (${response.status}).`);
     const payload = await response.json();
     for (const document of payload.documents || []) {
