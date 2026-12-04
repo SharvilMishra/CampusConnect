@@ -88,14 +88,23 @@ function normalize(value = '') { return String(value).toLocaleLowerCase().trim()
 async function allReports() {
   // Avoid orderBy here: Firestore omits older report documents that do not yet
   // have createdAt, which made them visible in My Reports but absent elsewhere.
-  const [publicRows, ownedSnapshot] = await Promise.all([
-    publicReportsFromRest(),
+  // Read the public collection through both Firestore's SDK and REST API.
+  // Either can fail independently because of deployment, cache, or API-key
+  // configuration; merging them keeps public reports available through the
+  // working path while owner-scoped reads remain a final fallback.
+  const [sdkSnapshot, publicRows, ownedSnapshot] = await Promise.all([
+    getDocsFromServer(reports).catch(() => null),
+    publicReportsFromRest().catch(() => null),
     auth.currentUser
       ? getDocsFromServer(query(reports, where('ownerUid', '==', auth.currentUser.uid))).catch(() => null)
       : Promise.resolve(null)
   ]);
+  if (!sdkSnapshot && !publicRows && !ownedSnapshot) {
+    throw new Error('Could not read reports from Firestore. Check the database connection and Firestore rules.');
+  }
   reportIndex.clear();
-  publicRows.forEach(row => reportIndex.set(row.id, row));
+  sdkSnapshot?.docs.forEach(row => reportIndex.set(row.id, fromDoc(row)));
+  publicRows?.forEach(row => reportIndex.set(row.id, row));
   // My Reports can read owner-scoped records even when a deployment's public
   // collection read is stale or returns an incomplete snapshot. Merge those
   // records by ID so the current user's reports still appear across the app.
