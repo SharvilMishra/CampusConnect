@@ -1,6 +1,6 @@
 # Firebase Data Contract
 
-CampusConnect accesses Cloud Firestore directly from the browser through the Firebase Web SDK. Public report listings fall back to Firestore's REST read if the SDK returns an empty result. Firebase Authentication identifies the current user; `firestore.rules` enforces access. There is no application HTTP API server.
+CampusConnect accesses Cloud Firestore directly from the browser. Public report listings use Firestore's REST read; authenticated writes and owner-scoped operations use the Firebase Web SDK. Firebase Authentication identifies the current user; `firestore.rules` enforces access. There is no application HTTP API server.
 
 ## Collections
 
