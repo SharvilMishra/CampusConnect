@@ -1,6 +1,6 @@
 # Product and Interface Design
 
-The frontend is a responsive HTML, CSS, and JavaScript application in `frontend/`. It follows the supplied [design reference](frontend/reference/campusconnect_design_system.md): deep navy and sky-blue accents, cool off-white surfaces, clear status colors, modest borders and shadows, and sentence-case utility copy.
+The frontend is a responsive HTML, CSS, and JavaScript application in `frontend/`. It uses deep navy and sky-blue accents, cool off-white surfaces, clear status colors, modest borders and shadows, and sentence-case utility copy.
 
 The main views are Home, Overview, Browse Reports, My Reports, Report an Item, Report Details, and Possible Matches. Lost, Found, Active, and Resolved states have text labels as well as color. Match scores are described as rule-based suggestions, not proof of ownership.
 

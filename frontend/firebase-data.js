@@ -1,6 +1,6 @@
 import { auth } from './firebase-auth.js';
 import {
-  collection, doc, getDoc, getDocs, getFirestore, query,
+  collection, doc, getDoc, getDocs, getDocsFromServer, getFirestore, query,
   setDoc, updateDoc, where, writeBatch
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
@@ -52,9 +52,9 @@ async function allReports() {
   // Avoid orderBy here: Firestore omits older report documents that do not yet
   // have createdAt, which made them visible in My Reports but absent elsewhere.
   const [snapshot, ownedSnapshot] = await Promise.all([
-    getDocs(reports),
+    getDocsFromServer(reports),
     auth.currentUser
-      ? getDocs(query(reports, where('ownerUid', '==', auth.currentUser.uid)))
+      ? getDocsFromServer(query(reports, where('ownerUid', '==', auth.currentUser.uid)))
       : Promise.resolve(null)
   ]);
   reportIndex.clear();
@@ -187,7 +187,7 @@ async function api(path, options = {}) {
   }
   if (pathname === '/reports/mine' && method === 'GET') {
     const user = await requireUser();
-    const snapshot = await getDocs(query(reports, where('ownerUid', '==', user.uid)));
+    const snapshot = await getDocsFromServer(query(reports, where('ownerUid', '==', user.uid)));
     return newestFirst(snapshot.docs.map(fromDoc));
   }
   const photoMatch = pathname.match(/^\/reports\/([^/]+)\/photo$/);
