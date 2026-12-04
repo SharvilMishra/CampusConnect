@@ -99,6 +99,14 @@ async function allReports() {
       ? getDocsFromServer(query(reports, where('ownerUid', '==', auth.currentUser.uid))).catch(() => null)
       : Promise.resolve(null)
   ]);
+  if (new URLSearchParams(location.search).has('diagnoseReports')) {
+    console.info('CampusConnect report read', {
+      sdk: sdkSnapshot?.size ?? null,
+      publicRest: publicRows?.length ?? null,
+      owned: ownedSnapshot?.size ?? null,
+      sample: publicRows?.slice(0, 3).map(({ id, reportType, status }) => ({ id, reportType, status })) ?? null
+    });
+  }
   if (!sdkSnapshot && !publicRows && !ownedSnapshot) {
     throw new Error('Could not read reports from Firestore. Check the database connection and Firestore rules.');
   }
