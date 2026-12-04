@@ -1137,6 +1137,32 @@ a {
   font:12px var(--sans);
   margin-top:5px
 }
+.reporter-contact {
+  margin:19px 0;
+  padding:16px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#f7f9fb
+}
+.reporter-contact .eyebrow {
+  margin-bottom:8px
+}
+.reporter-contact strong {
+  display:block;
+  color:var(--navy);
+  font:600 14px var(--sans)
+}
+.reporter-contact p {
+  margin:7px 0 0;
+  color:#6c777d;
+  font:12px var(--serif)
+}
+.reporter-contact .field {
+  margin:0 0 12px
+}
+.reporter-contact .form-message:empty {
+  display:none
+}
 .detail-actions {
   display:flex;
   gap:9px;

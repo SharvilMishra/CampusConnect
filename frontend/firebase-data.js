@@ -191,10 +191,13 @@ async function syncProfile() {
 async function createReport(payload) {
   const user = await requireUser();
   const { imageDataUrl, contact, ...report } = payload;
+  const contactDetail = String(contact || '').trim();
+  if (!contactDetail) throw new Error('Add an email address or another contact detail so people can return the item.');
+  if (contactDetail.length > 160) throw new Error('Contact details must be 160 characters or fewer.');
   const ref = doc(reports);
   const batch = writeBatch(db);
   batch.set(ref, { ...report, status: 'ACTIVE', ownerUid: user.uid, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
-  if (contact) batch.set(doc(db, 'reports', ref.id, 'private', 'contact'), { contact });
+  batch.set(doc(db, 'reports', ref.id, 'private', 'contact'), { contact: contactDetail });
   if (imageDataUrl) batch.set(doc(db, 'reports', ref.id, 'images', 'photo'), { dataUrl: imageDataUrl, contentType: 'image/jpeg' });
   await batch.commit();
   const created = { ...report, id: ref.id, status: 'ACTIVE', ownerUid: user.uid, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
@@ -248,9 +251,23 @@ async function api(path, options = {}) {
   if (contactMatch && method === 'GET') {
     const user = await requireUser();
     const owner = await getDoc(doc(db, 'reports', contactMatch[1]));
-    if (!owner.exists() || owner.data().ownerUid !== user.uid) throw new Error('Only the report owner can view its private contact details.');
+    if (!owner.exists()) throw new Error('Report not found.');
+    if (owner.data().ownerUid !== user.uid && owner.data().status !== 'ACTIVE') {
+      throw new Error('Contact details are available only for active reports.');
+    }
     const contact = await getDoc(doc(db, 'reports', contactMatch[1], 'private', 'contact'));
     return contact.exists() ? contact.data().contact : null;
+  }
+  if (contactMatch && method === 'PATCH') {
+    const user = await requireUser();
+    const contact = String(payload.contact || '').trim();
+    if (!contact || contact.length > 160) throw new Error('Enter a contact detail up to 160 characters.');
+    const report = await getDoc(doc(db, 'reports', contactMatch[1]));
+    if (!report.exists()) throw new Error('Report not found.');
+    if (report.data().ownerUid !== user.uid) throw new Error('Only the report owner can update its contact details.');
+    if (report.data().status !== 'ACTIVE') throw new Error('Contact details can only be updated while the report is active.');
+    await setDoc(doc(db, 'reports', contactMatch[1], 'private', 'contact'), { contact });
+    return contact;
   }
   const matchesMatch = pathname.match(/^\/reports\/([^/]+)\/matches$/);
   if (matchesMatch && method === 'GET') {

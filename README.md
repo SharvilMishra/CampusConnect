@@ -6,7 +6,7 @@ CampusConnect is a no-build, vanilla JavaScript Lost & Found app for campus comm
 
 - Report lost and found items, browse/filter reports, and view details.
 - Trie-based live suggestions, Map-backed report lookup, and rule-based match ranking.
-- Sign-in, editable profiles, private owner-only contact details, and owner-only report resolution.
+- Sign-in, editable profiles, required report contact details shared with signed-in users while reports are active, and owner-only report resolution.
 - Optional compressed item photo stored in a Firestore image document; Firebase Storage is not used.
 
 ## Firebase setup
@@ -37,7 +37,7 @@ Open `http://localhost:5500`. Firebase requires the local host to be authorized 
 
 - `users/{uid}`: private profile fields readable/writable only by that user.
 - `reports/{reportId}`: public report fields and owner UID; reports can only be created by signed-in users and only their owner can resolve them.
-- `reports/{reportId}/private/contact`: optional contact details, readable only by the owner.
+- `reports/{reportId}/private/contact`: required on new reports; the report owner and signed-in users viewing active reports can read it. Owners can add contact details to older active reports.
 - `reports/{reportId}/images/photo`: optional compressed photo. Publicly readable with its report, owner-written, and loaded only on the details page.
 
 The app uses the Firebase project configuration in `frontend/firebase-auth.js`. Keep Firestore rules published before sharing the Vercel site; frontend checks alone do not protect data.

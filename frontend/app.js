@@ -1,5 +1,5 @@
 import { auth, authReady, firebaseAuth, googleProvider } from './firebase-auth.js';
-import { firebaseDataApi } from './firebase-data.js?v=reports-shared-read-8';
+import { firebaseDataApi } from './firebase-data.js?v=report-contact-1';
 
 (() => {
   const api = firebaseDataApi;
@@ -411,7 +411,9 @@ import { firebaseDataApi } from './firebase-data.js?v=reports-shared-read-8';
       const isOwner = Boolean(state.user && state.myReports.some(owned => owned.id === report.id));
       const [photoDataUrl, privateContact] = await Promise.all([
         api(`/reports/${encodeURIComponent(id)}/photo`),
-        isOwner ? api(`/reports/${encodeURIComponent(id)}/contact`) : null
+        state.firebaseUser && (report.status === 'ACTIVE' || isOwner)
+          ? api(`/reports/${encodeURIComponent(id)}/contact`)
+          : null
       ]);
       report.photoDataUrl = photoDataUrl;
       report.privateContact = privateContact;
@@ -426,6 +428,15 @@ import { firebaseDataApi } from './firebase-data.js?v=reports-shared-read-8';
   function renderDetail(report) {
     const type = report.reportType === 'FOUND' ? 'found' : 'lost';
     const isOwner = Boolean(state.user && state.myReports.some(owned => owned.id === report.id));
+    const contactMarkup = report.privateContact
+      ? `<section class="reporter-contact"><div class="eyebrow">Contact the reporter</div><strong>${contactLink(report.privateContact)}</strong><p>Use this contact to arrange returning the item.</p></section>`
+      : isOwner && report.status === 'ACTIVE'
+        ? `<form class="reporter-contact" id="detailContactForm"><label class="field"><span>Add a contact detail</span><input name="contact" required maxlength="160" placeholder="Email address or phone number"><small class="field-hint">Shared with signed-in users while this report is active.</small></label><div class="form-message" id="detailContactMessage" role="status" aria-live="polite"></div><button class="button button-outline" type="submit">Save contact detail</button></form>`
+        : state.firebaseUser && report.status === 'ACTIVE'
+          ? '<section class="reporter-contact"><div class="eyebrow">Contact the reporter</div><p>The reporter has not added a contact detail yet.</p></section>'
+          : !state.firebaseUser && report.status === 'ACTIVE'
+            ? '<section class="reporter-contact"><div class="eyebrow">Contact the reporter</div><p>Sign in to view the reporter’s contact detail.</p></section>'
+            : '';
     const actions = report.status === 'ACTIVE'
       ? `<div class="detail-actions">${type === 'lost' ? '<button class="button button-primary" data-load-matches="true">Check possible matches <span aria-hidden="true">→</span></button>' : ''}${isOwner ? '<button class="button button-outline" data-resolve="true">Mark as resolved</button>' : ''}</div>`
       : '<span class="status-pill">RESOLVED</span>';
@@ -433,9 +444,40 @@ import { firebaseDataApi } from './firebase-data.js?v=reports-shared-read-8';
       <div class="card-topline"><span class="type-pill ${type}">${report.reportType}</span><span class="status-pill">${report.status}</span></div>
       <h1>${escapeHtml(report.itemName)}</h1><span class="category">${escapeHtml(report.category)}</span>
       ${report.photoDataUrl ? `<img class="detail-photo" src="${escapeHtml(report.photoDataUrl)}" alt="Photo of ${escapeHtml(report.itemName)}">` : ''}<p class="detail-description">${escapeHtml(report.description)}</p>
-      <div class="detail-info-grid"><div class="detail-info"><span>Last known location</span><strong>${escapeHtml(report.location)}</strong></div><div class="detail-info"><span>${type === 'lost' ? 'Date lost' : 'Date found'}</span><strong>${escapeHtml(formatDate(report.itemDate))}</strong></div><div class="detail-info"><span>Report status</span><strong>${escapeHtml(report.status)}</strong></div><div class="detail-info"><span>Reported on</span><strong>${escapeHtml(formatDate(report.createdAt?.slice(0, 10)))}</strong></div>${report.privateContact ? `<div class="detail-info"><span>Your private contact</span><strong>${escapeHtml(report.privateContact)}</strong></div>` : ''}</div>
-      <p class="form-terms">Contact details are only visible to the report owner.</p>${actions}
+      <div class="detail-info-grid"><div class="detail-info"><span>Last known location</span><strong>${escapeHtml(report.location)}</strong></div><div class="detail-info"><span>${type === 'lost' ? 'Date lost' : 'Date found'}</span><strong>${escapeHtml(formatDate(report.itemDate))}</strong></div><div class="detail-info"><span>Report status</span><strong>${escapeHtml(report.status)}</strong></div><div class="detail-info"><span>Reported on</span><strong>${escapeHtml(formatDate(report.createdAt?.slice(0, 10)))}</strong></div></div>
+      ${contactMarkup}<p class="form-terms">Contact details are shared with signed-in users only while a report is active.</p>${actions}
     </article></div>`;
+    $('#detailContactForm')?.addEventListener('submit', saveDetailContact);
+  }
+
+  function contactLink(value) {
+    const contact = String(value || '').trim();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
+      return `<a href="mailto:${escapeHtml(contact)}">${escapeHtml(contact)}</a>`;
+    }
+    const phone = contact.replace(/[^\d+]/g, '');
+    if (/^\+?\d{7,15}$/.test(phone)) return `<a href="tel:${phone}">${escapeHtml(contact)}</a>`;
+    return escapeHtml(contact);
+  }
+
+  async function saveDetailContact(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
+    const message = $('#detailContactMessage');
+    const contact = String(new FormData(form).get('contact') || '').trim();
+    if (!contact) return;
+    button.disabled = true;
+    try {
+      await api(`/reports/${encodeURIComponent(state.currentDetailId)}/contact`, {
+        method: 'PATCH', body: JSON.stringify({ contact })
+      });
+      await openDetail(state.currentDetailId);
+    } catch (error) {
+      message.textContent = error.message;
+      message.classList.add('error');
+      button.disabled = false;
+    }
   }
 
   async function openMatches(reportId) {
@@ -499,7 +541,7 @@ import { firebaseDataApi } from './firebase-data.js?v=reports-shared-read-8';
     clearFieldErrors();
     const form = event.currentTarget;
     const data = new FormData(form);
-    const required = ['itemName', 'category', 'description', 'location', 'itemDate'];
+    const required = ['itemName', 'category', 'description', 'location', 'itemDate', 'contact'];
     let hasError = false;
     required.forEach(field => {
       const input = form.elements[field];
@@ -518,7 +560,7 @@ import { firebaseDataApi } from './firebase-data.js?v=reports-shared-read-8';
       reportType: data.get('reportType'), itemName: String(data.get('itemName')).trim(),
       category: String(data.get('category')).trim(), description: String(data.get('description')).trim(),
       location: String(data.get('location')).trim(), itemDate: data.get('itemDate'),
-      contact: String(data.get('contact') || '').trim() || null
+      contact: String(data.get('contact') || '').trim()
     };
     try {
       payload.imageDataUrl = await compressImage(state.imageFile);

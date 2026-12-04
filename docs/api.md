@@ -16,7 +16,7 @@ Reports are publicly readable for browsing. A signed-in user can create a report
 
 ### Private report data
 
-- `reports/{reportId}/private/contact`: optional `{ contact }`, readable only by the report owner.
+- `reports/{reportId}/private/contact`: required `{ contact }` for new reports. The owner can always read it; any signed-in user can read it while the report is active. The owner can add or update contact details on an active report.
 - `reports/{reportId}/images/photo`: optional `{ dataUrl, contentType }`, publicly readable so a detail page can show it; only the report owner can create, replace, or delete it.
 
 Photo content is stored separately from report fields. The browser converts photos to JPEG and compresses them before saving; Firestore rules cap the image data string. No Firebase Storage bucket is used.

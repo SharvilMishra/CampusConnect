@@ -8,10 +8,10 @@ Browser (HTML/CSS/vanilla JS)
    └── Cloud Firestore
         ├── users/{uid}                       owner-private profile
         └── reports/{reportId}                 public report fields
-             ├── private/contact               owner-only contact
+             ├── private/contact               owner and signed-in readers while active
              └── images/photo                  optional compressed photo
 ```
 
-Vercel serves `frontend/` as static files. Firestore Rules in the repository enforce profile/report ownership and protect optional contact details. Search uses a `Map` and prefix `Trie` in the browser; matching applies the weighted scoring rules and sorts the results. Photos are not stored in Firebase Storage: one optional compressed JPEG is stored in a Firestore subcollection and fetched only on the detail page.
+Vercel serves `frontend/` as static files. Firestore Rules in the repository enforce profile/report ownership and let signed-in users read contact details only while a report is active. Search uses a `Map` and prefix `Trie` in the browser; matching applies the weighted scoring rules and sorts the results. Photos are not stored in Firebase Storage: one optional compressed JPEG is stored in a Firestore subcollection and fetched only on the detail page.
 
 This setup avoids a separate API host, Java runtime, MySQL instance, and image-storage bucket. Firebase free quota is limited; see [README.md](../README.md) for current limits and setup.
